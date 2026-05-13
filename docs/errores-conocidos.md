@@ -61,3 +61,110 @@ Instalar Java compatible con la versión de Metabase utilizada y reiniciar la se
 ### Estado
 
 Plantilla preventiva. Pendiente de validación real.
+
+---
+
+## ERROR-002 - metabase.jar no encontrado por falta de -InstallPath
+
+### Contexto
+
+Cliente/VM: server-erp-odon  
+Feature: META-001  
+Fecha: 2026-05-13
+
+### Síntoma
+
+El script reporta `OBSERVED: metabase.jar no encontrado en .\metabase.jar`.
+
+### Comando ejecutado
+
+```powershell
+.\validate_metabase_env.ps1
+```
+
+### Causa probable
+
+El script se ejecutó desde `C:\Users\Administrador\Desktop\scripts\` sin indicar `-InstallPath`. La validación busca el `.jar` en el directorio de trabajo actual, no en la ruta real de instalación.
+
+### Solución aplicada
+
+Localizar el `.jar` con:
+
+```powershell
+Get-ChildItem C:\ -Recurse -Filter "metabase.jar" -ErrorAction SilentlyContinue | Select-Object FullName
+```
+
+Luego ejecutar el script con la ruta correcta:
+
+```powershell
+.\validate_metabase_env.ps1 -InstallPath "C:\metabase\app"
+```
+
+### Estado
+
+Resuelto — `metabase.jar` confirmado en `C:\metabase\app\metabase.jar` (server-erp-odon, 2026-05-13).
+
+---
+
+## ERROR-003 - Variables MB_* no visibles en sesión PowerShell
+
+### Contexto
+
+Cliente/VM: server-erp-odon  
+Feature: META-001  
+Fecha: 2026-05-13
+
+### Síntoma
+
+El script reporta `OBSERVED: No se encontraron variables MB_* en el entorno actual.`
+
+### Causa probable
+
+Las variables de entorno de Metabase pueden estar definidas en el contexto del servicio Windows (no en el entorno de usuario/sistema visible desde PowerShell interactivo).
+
+### Solución sugerida
+
+Verificar las propiedades del servicio o el archivo de configuración de NSSM / wrapper si se usó para instalarlo.
+
+### Estado
+
+Resuelto — las variables MB_* están definidas en `C:\metabase\config\metabase-env.ps1`, cargado por `start-metabase.ps1` vía dot-source. No son visibles en sesiones PowerShell interactivas porque solo existen en el proceso del servicio.
+
+---
+
+## ERROR-004 - Login API devuelve HTTP 401
+
+### Contexto
+
+Cliente/VM: server-erp-odon
+Feature: META-004
+Fecha: 2026-05-13
+
+### Síntoma
+
+```
+FAIL: Login fallido. HTTP 401 Unauthorized
+```
+
+### Comando ejecutado
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\validate_metabase_login.ps1
+```
+
+### Causa probable
+
+Credenciales incorrectas — email o contraseña no coinciden con el usuario admin configurado en Metabase durante el setup inicial.
+
+### Solución sugerida
+
+1. Verificar el email correcto accediendo por navegador a `http://localhost:3000`.
+2. Si no se recuerda la contraseña, resetear con:
+
+```powershell
+Set-Location C:\metabase\app; & "$env:JAVA_HOME\bin\java.exe" -jar metabase.jar reset-password <EMAIL_ADMIN>
+```
+
+### Estado
+
+Resuelto — el email correcto es admin.roble@odontomisiones.com.ar. Login exitoso HTTP 200.

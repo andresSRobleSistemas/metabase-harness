@@ -3,7 +3,7 @@
     {
       "id": "META-001",
       "title": "Validar entorno base para Metabase",
-      "status": "pending",
+      "status": "done",
       "description": "Comprobar si una VM o servidor está preparado para instalar o ejecutar Metabase.",
       "acceptance_criteria": [
         "Se valida versión de Java.",
@@ -17,7 +17,7 @@
     {
       "id": "META-002",
       "title": "Instalar Metabase como servicio Windows",
-      "status": "pending",
+      "status": "done",
       "description": "Documentar e implementar el procedimiento para instalar Metabase como servicio Windows.",
       "acceptance_criteria": [
         "El servicio queda creado.",
@@ -29,7 +29,7 @@
     {
       "id": "META-003",
       "title": "Parametrizar Metabase por cliente",
-      "status": "pending",
+      "status": "done",
       "description": "Definir variables de entorno y configuración por cliente.",
       "acceptance_criteria": [
         "Se documentan variables MB_DB_* y MB_JETTY_*.",
@@ -41,7 +41,7 @@
     {
       "id": "META-004",
       "title": "Validar API y login de Metabase",
-      "status": "pending",
+      "status": "done",
       "description": "Comprobar que Metabase responde por API y que se puede iniciar sesión.",
       "acceptance_criteria": [
         "El endpoint /api/health responde correctamente.",
@@ -53,7 +53,7 @@
     {
       "id": "META-005",
       "title": "Generar template inicial de metadata y consultas",
-      "status": "pending",
+      "status": "done",
       "description": "Crear estructura base para consultas, dashboards y metadata reutilizable.",
       "acceptance_criteria": [
         "Se define estructura de templates.",

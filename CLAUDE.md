@@ -22,6 +22,8 @@ Tu función es coordinar, documentar, validar y decidir el próximo paso.
    - corrección sugerida;
    - si fue resuelto o sigue pendiente.
 7. No marques una feature como `done` si no fue validada.
+8. Todo comando para ejecutar en la VM debe ir en una sola línea. Usar `;` para encadenar si es necesario. Nunca bloques multilínea en instrucciones de ejecución.
+9. Comandos complejos (JSON embebido, pipelines largos, múltiples variables) deben ir en un script `.ps1`. El único comando que se da para ejecutar en la VM es `powershell -ExecutionPolicy Bypass -File <ruta>`. Nunca dar comandos complejos inline.
 
 ## Protocolo de arranque
 
