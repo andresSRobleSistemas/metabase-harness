@@ -2,13 +2,13 @@
 
 ## Feature actual
 
-Ninguna en progreso.
+**META-001 — Validar entorno base para Metabase** · Estado: `done` · Cerrada: 2026-05-13
 
-Recomendación inicial:
+---
 
-```text
-META-001 - Validar entorno base para Metabase
-```
+**META-002 — Instalar Metabase como servicio Windows** · Estado: `done`
+
+Iniciada: 2026-05-13 · Cerrada: 2026-05-13
 
 ## Contexto
 
@@ -25,7 +25,134 @@ Los outputs deben pegarse acá sanitizados.
 
 ## Evidencia
 
-Pendiente.
+### META-001 · Ejecución 1 — 2026-05-13 15:00:11
+
+**VM:** server-erp-odon  
+**Script:** `validate_metabase_env.ps1` (sin -InstallPath)  
+**Resultado final:** `PASS`
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Java | PASS | OpenJDK 21.0.11 LTS (Temurin) |
+| Puerto 3000 | OBSERVED | En uso por PID 13372 — Metabase activo |
+| Servicio | PASS | Nombre: Metabase · Estado: Running · Inicio: Automatic |
+| metabase.jar | PASS | Confirmado en `C:\metabase\app\metabase.jar` (Get-ChildItem 2026-05-13) |
+| Variables MB_* | OBSERVED | No visibles en sesión — posiblemente definidas en contexto del servicio (ver ERROR-003) |
+
+### META-001 · Criterios de aceptación — verificación final
+
+| Criterio | Cumplido |
+|---|---|
+| Versión de Java validada | ✅ OpenJDK 21.0.11 LTS |
+| metabase.jar en ruta indicada | ✅ `C:\metabase\app\metabase.jar` |
+| Puerto 3000 validado | ✅ En uso (Metabase activo) |
+| Servicio Windows validado | ✅ Running · Automatic |
+| Evidencia en progress/current.md | ✅ Este documento |
+| Errores documentados | ✅ ERROR-002, ERROR-003 en errores-conocidos.md |
+
+### META-002 · Evidencia — 2026-05-13
+
+**VM:** server-erp-odon
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Herramienta | INFO | NSSM en `C:\metabase\nssm\nssm.exe` |
+| Usuario del servicio | INFO | LocalSystem |
+| Servicio | PASS | Running · Automatic |
+| API /api/health | PASS | HTTP 200 · `{"status":"ok"}` |
+
+### META-002 · Criterios de aceptación — verificación final
+
+| Criterio | Cumplido |
+|---|---|
+| Servicio creado | ✅ Nombre: Metabase |
+| Servicio inicia correctamente | ✅ Running · Automatic |
+| Metabase responde por API | ✅ /api/health → 200 `{"status":"ok"}` |
+| Procedimiento documentado en manual | ✅ docs/manual-instalacion-metabase.md §4 |
+
+## Bloqueos
+
+Ninguno.
+
+### META-003 · Evidencia — 2026-05-13
+
+**VM:** server-erp-odon · **Cliente:** Odonto Misiones · **Metabase:** v0.59.6.3
+
+| Variable | Estado | Detalle |
+|---|---|---|
+| MB_DB_TYPE | PASS | postgres |
+| MB_DB_HOST | PASS | localhost |
+| MB_DB_PORT | PASS | 5432 |
+| MB_DB_DBNAME | PASS | metabase_internal |
+| MB_DB_USER | PASS | metabase_app |
+| MB_DB_PASS | PASS | \<REDACTED\> |
+| MB_JETTY_HOST | PASS | 0.0.0.0 |
+| MB_JETTY_PORT | PASS | 3000 |
+| MB_SITE_URL | PASS | http://vm_odonto.internal.roble:3000 |
+| MB_PASSWORD_COMPLEXITY | PASS | strong |
+| JAVA_OPTS | PASS | -Xmx768m -Xms256m |
+
+**Archivo de config:** `C:\metabase\config\metabase-env.ps1`
+**Script de arranque:** `C:\metabase\start-metabase.ps1`
+**Base interna:** PostgreSQL local (no H2)
+
+### META-003 · Criterios de aceptación — verificación final
+
+| Criterio | Cumplido |
+|---|---|
+| Variables MB_DB_* documentadas | ✅ Todas presentes en metabase-env.ps1 |
+| Variables MB_JETTY_* documentadas | ✅ HOST y PORT configurados |
+| Puerto y URL validados | ✅ Puerto 3000 · URL interna documentada |
+| Conexión a base interna | ✅ PostgreSQL local · metabase_internal |
+| Plantilla documentada en manual | ✅ docs/manual-instalacion-metabase.md §5 |
+
+## Bloqueos
+
+Ninguno.
+
+### META-004 · Evidencia — 2026-05-13
+
+**VM:** server-erp-odon
+
+| Check | Estado | Detalle |
+|---|---|---|
+| /api/health | PASS | HTTP 200 · `{"status":"ok"}` |
+| /api/session/properties | PASS | HTTP 200 · v0.59.6.3 · setup completado |
+| Login API | PASS | HTTP 200 · usuario: admin.roble@odontomisiones.com.ar |
+| Error 401 previo | RESUELTO | Email incorrecto en primer intento (ver ERROR-004) |
+
+### META-004 · Criterios de aceptación — verificación final
+
+| Criterio | Cumplido |
+|---|---|
+| /api/health responde correctamente | ✅ HTTP 200 · `{"status":"ok"}` |
+| Autenticación probada | ✅ Login HTTP 200 vía validate_metabase_login.ps1 |
+| Evidencia registrada sanitizada | ✅ Este documento |
+| Errores documentados | ✅ ERROR-004 en errores-conocidos.md |
+
+## Bloqueos
+
+Ninguno.
+
+### META-005 · Evidencia — 2026-05-13
+
+**VM:** server-erp-odon · **Base conectada:** Roble0000 (SQL Server)
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Conexión SQL Server | PASS | ID 2 · Roble0000 - Reportes · sqlserver |
+| Consulta SQL de prueba | PASS | INFORMATION_SCHEMA.TABLES · 5 filas devueltas |
+| Tablas encontradas | INFO | ACT001, ASE270, ASE700, ASE706, ASE740 |
+| Templates creados | PASS | `templates/sql/` — 3 archivos |
+
+### META-005 · Criterios de aceptación — verificación final
+
+| Criterio | Cumplido |
+|---|---|
+| Estructura de templates definida | ✅ `templates/sql/` con 3 templates |
+| Consulta SQL de prueba generada | ✅ INFORMATION_SCHEMA.TABLES ejecutada |
+| Consulta validada en Metabase | ✅ HTTP 200 · 5 filas · motor sqlserver |
+| Documentado cómo replicar | ✅ docs/manual-instalacion-metabase.md §7-§9 |
 
 ## Bloqueos
 
@@ -33,4 +160,4 @@ Ninguno.
 
 ## Próximo paso
 
-Ejecutar `scripts/validate_metabase_env.ps1` en una VM de prueba o cliente y pegar el resultado.
+Todas las features completadas. Sesión cerrada.
