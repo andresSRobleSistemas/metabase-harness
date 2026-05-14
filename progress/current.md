@@ -261,12 +261,25 @@ Ninguno.
 | `C:\metabase\nssm` | `[OK]` — creada 17:32 |
 | **Verificacion Get-ChildItem** | `[OK]` — 5 carpetas presentes |
 
+### Evidencia — Fase 2 · server-erp-fore · 2026-05-14
+
+**Metodo de copia:** manual via RustDesk desde server-erp-prue
+**Origen:** `\\server-erp-prue\C$\metabase\`
+
+| Archivo | Destino | Tamano | Fecha origen | Estado |
+|---|---|---|---|---|
+| `metabase.jar` | `C:\metabase\app\metabase.jar` | 554.266.499 bytes (~529 MB) | 11/04/2026 10:01 | `[OK]` |
+| `nssm.exe` | `C:\metabase\nssm\nssm.exe` | 323,5 KB | 11/04/2026 10:34 | `[OK]` |
+
+**Plugins en origen:** pendiente de verificar en server-erp-prue.
+**Scripts:** ya presentes en `Desktop\scripts\` — paso 2.3 `[OK]`.
+
 ### Pendiente
 
-- Fase 2: copiar metabase.jar y nssm.exe a la VM.
+- Verificar plugins en `\\server-erp-prue\C$\metabase\app\plugins` (informativo).
 - Instalar PostgreSQL en server-erp-fore (antes de Fase 3 y 5).
-- Ejecutar Fases 3-7 y completar casillas.
+- Ejecutar Fases 3-13.
 
 ## Proximo paso
 
-Fase 2 del checklist: copiar metabase.jar y nssm.exe a la VM.
+Fase 3: instalar PostgreSQL 16 en server-erp-fore.
