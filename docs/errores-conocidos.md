@@ -46,21 +46,32 @@ Resuelto / Pendiente / No reproducible
 
 ## ERROR-001 - Java no disponible en PATH
 
+### Contexto
+
+VM: limpia (Fase 1 · Actividad 2)
+Feature: instalación desde cero
+Fecha: 2026-05-14
+
 ### Síntoma
 
-El comando `java -version` falla.
+```
+java : The term 'java' is not recognized as the name of a cmdlet...
+```
 
 ### Causa probable
 
-Java no está instalado o no está agregado al PATH del sistema.
+Java no está instalado o no fue agregado al PATH durante la instalación.
 
-### Solución sugerida
+### Solución aplicada
 
-Instalar Java compatible con la versión de Metabase utilizada y reiniciar la sesión de PowerShell.
+1. Descargar Eclipse Temurin 21 LTS (.msi · Windows · x64) desde adoptium.net
+2. Instalar con opciones "Add to PATH" y "Set JAVA_HOME" habilitadas
+3. Abrir nueva sesión de PowerShell
+4. Verificar con `java -version`
 
 ### Estado
 
-Plantilla preventiva. Pendiente de validación real.
+Resuelto — OpenJDK 21.0.11 LTS (Temurin) instalado y verificado en VM limpia · 2026-05-14.
 
 ---
 

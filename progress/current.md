@@ -212,13 +212,23 @@ Ninguno.
 | `docs/checklist-instalacion-limpia.md` | Creado — 7 fases, comandos exactos, evidencia por paso |
 | `docs/manual-instalacion-metabase.md §4` | Etiquetas corregidas — elimina contradicción borrador/validado |
 
+### Cambios adicionales · 2026-05-14 (gaps del diagnóstico OBSERVADO)
+
+| Archivo | Cambio |
+|---|---|
+| `docs/checklist-instalacion-limpia.md` | Fase 0 ampliada: verificación explícita de JAVA_HOME (0.2) y PostgreSQL como BLOQUEADO si no está (0.4) |
+| `docs/manual-instalacion-metabase.md §4` | Prerequisitos actualizados: JAVA_HOME y PostgreSQL explícitos |
+
+**Decisión registrada:** PostgreSQL es prerequisito duro, no parte del instalador automatizado.
+
 ### Pendiente
 
-- Asignar VM limpia para ejecución del checklist.
-- Ejecutar las 7 fases y completar las casillas.
+- Confirmar PostgreSQL instalado en VM destino.
+- Confirmar JAVA_HOME definido en VM destino.
+- Ejecutar las 7 fases del checklist y completar casillas.
 - Documentar cualquier desvío del procedimiento NSSM.
 - Registrar evidencia real en esta sección.
 
 ## Próximo paso
 
-Ejecutar `docs/checklist-instalacion-limpia.md` en una VM Windows limpia y pegar evidencia.
+Ejecutar Fase 0 del checklist en la VM real. Validar 0.2 (JAVA_HOME) y 0.4 (PostgreSQL) antes de avanzar.

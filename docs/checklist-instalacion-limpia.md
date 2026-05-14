@@ -13,11 +13,81 @@ Verificar antes de empezar. Si alguno falla, no continuar.
 | # | Verificación | Comando | Estado | Evidencia a capturar |
 |---|---|---|---|---|
 | 0.1 | Java 21 instalado y en PATH | `java -version` | `[ ]` | Versión completa |
-| 0.2 | Puerto 3000 disponible | `powershell -ExecutionPolicy Bypass -File .\validate_metabase_env.ps1 -InstallPath "C:\metabase\app"` | `[ ]` | Output del script |
-| 0.3 | PostgreSQL disponible (para base interna) | `psql --version` | `[ ]` | Versión |
-| 0.4 | Base `metabase_internal` creada y usuario con permisos | `psql -U postgres -c "\l"` | `[ ]` | Lista de bases |
-| 0.5 | `metabase.jar` disponible para copiar | Verificar acceso al archivo fuente | `[ ]` | Ruta de origen |
-| 0.6 | `nssm.exe` disponible para copiar | Verificar acceso al archivo fuente | `[ ]` | Ruta de origen |
+| 0.2 | JAVA_HOME definido y apunta a java.exe | Ver detalle abajo | `[ ]` | Valor de JAVA_HOME |
+| 0.3 | Puerto 3000 disponible | `powershell -ExecutionPolicy Bypass -File .\validate_metabase_env.ps1 -InstallPath "C:\metabase\app"` | `[ ]` | Output del script |
+| 0.4 | PostgreSQL instalado — **PREREQUISITO DURO** | Ver detalle abajo | `[ ]` | Versión |
+| 0.5 | Base `metabase_internal` creada y usuario con permisos | `psql -U postgres -c "\l"` | `[ ]` | Lista de bases |
+| 0.6 | `metabase.jar` disponible para copiar | Verificar acceso al archivo fuente | `[ ]` | Ruta de origen |
+| 0.7 | `nssm.exe` disponible para copiar | Verificar acceso al archivo fuente | `[ ]` | Ruta de origen |
+
+---
+
+### Detalle — Verificación 0.2: JAVA_HOME
+
+`start-metabase.ps1` arranca Metabase usando `$env:JAVA_HOME\bin\java.exe`. Si `JAVA_HOME` no está definido, el servicio falla silenciosamente aunque `java -version` funcione.
+
+**Paso 1 — Ver valor de JAVA_HOME:**
+```powershell
+$env:JAVA_HOME
+```
+
+**Paso 2 — Validar que java.exe existe en esa ruta:**
+```powershell
+Test-Path "$env:JAVA_HOME\bin\java.exe"
+```
+
+**Interpretación:**
+
+| Resultado | Estado | Acción |
+|---|---|---|
+| JAVA_HOME definido + java.exe existe | ✅ OK | Continuar |
+| JAVA_HOME vacío + java -version funciona | ⚠️ BLOQUEADO | Definir JAVA_HOME antes de continuar — ver nota abajo |
+| JAVA_HOME definido + java.exe no existe | ⚠️ BLOQUEADO | JAVA_HOME apunta a ruta incorrecta — corregir |
+
+**Cómo definir JAVA_HOME si no está:**
+```powershell
+[System.Environment]::SetEnvironmentVariable("JAVA_HOME","C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot","Machine")
+```
+Reemplazar la ruta por la real del JDK instalado. Luego abrir nueva sesión de PowerShell y revalidar.
+
+---
+
+### Detalle — Verificación 0.4: PostgreSQL (PREREQUISITO DURO)
+
+PostgreSQL es la base interna recomendada para Metabase en producción.
+**Si no está instalado, el estado es BLOQUEADO. No avanzar a Fase 5.**
+
+**Verificar si está instalado:**
+```powershell
+psql --version
+```
+
+| Resultado | Estado | Acción |
+|---|---|---|
+| Devuelve versión | ✅ OK | Continuar a 0.5 |
+| Comando no reconocido | 🔴 BLOQUEADO | Instalar PostgreSQL manualmente antes de continuar |
+
+**Si PostgreSQL no está instalado:**
+- Descargarlo desde `postgresql.org/download/windows/`
+- Instalar versión 15 o 16 LTS
+- Anotar el puerto (default: 5432) y la contraseña del usuario `postgres`
+- Agregar `psql` al PATH durante la instalación
+- Crear la base y el usuario antes de avanzar:
+
+```powershell
+psql -U postgres -c "CREATE DATABASE metabase_internal;"
+```
+```powershell
+psql -U postgres -c "CREATE USER metabase_app WITH ENCRYPTED PASSWORD '<CLAVE>';"
+```
+```powershell
+psql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE metabase_internal TO metabase_app;"
+```
+
+> ⚠️ La instalación de PostgreSQL es manual y no forma parte del instalador automatizado.
+> Debe estar completa y funcionando antes de ejecutar Fase 3 y Fase 5.
+
+---
 
 ---
 

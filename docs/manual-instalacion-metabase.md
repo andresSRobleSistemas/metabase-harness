@@ -59,8 +59,13 @@ Validado. Ver evidencia completa en `progress/current.md`.
 ### Prerequisitos confirmados
 
 - Java 21 LTS instalado y en PATH.
+- `JAVA_HOME` definido y apuntando a `$env:JAVA_HOME\bin\java.exe` — requerido por `start-metabase.ps1`.
+- PostgreSQL instalado y accesible — **prerequisito duro, no automatizado**.
+- Base `metabase_internal` y usuario `metabase_app` creados en PostgreSQL.
 - `metabase.jar` ubicado en `C:\metabase\app\` (ruta de referencia).
 - Puerto 3000 disponible (o identificado si ya está en uso).
+
+> Ver `docs/checklist-instalacion-limpia.md §0` para los comandos de verificación de cada prerequisito.
 
 ### Procedimiento de instalación
 
