@@ -158,6 +158,45 @@ Ninguno.
 
 Ninguno.
 
+---
+
+## Fase 1 — Solidificar · Actividad 1
+
+**Tarea:** Corrección de `validate_metabase_db_env.ps1`
+**Estado:** `done`
+**Fecha:** 2026-05-14
+
+### Cambios realizados
+
+| Archivo | Cambio |
+|---|---|
+| `scripts/validate_metabase_db_env.ps1` | Reescrito — acepta `-EnvFile`, carga por dot-source, valida 6 vars incluyendo MB_DB_PASS |
+| `docs/verification.md` | Nueva sección "Validar configuración de base de datos" |
+
+### Qué se corrigió
+
+- El script anterior usaba `[Environment]::GetEnvironmentVariable()` — siempre devolvía FAIL porque las vars MB_* no están en el entorno del sistema.
+- El script nuevo carga `metabase-env.ps1` por dot-source antes de leer las variables.
+- MB_DB_PASS pasa de OBSERVED a requerida (FAIL si falta).
+- Se agrega validación de existencia del archivo antes de cargarlo.
+
+### Evidencia — server-erp-odon · 2026-05-14
+
+| Variable | Estado |
+|---|---|
+| MB_DB_TYPE | PASS |
+| MB_DB_HOST | PASS |
+| MB_DB_PORT | PASS |
+| MB_DB_DBNAME | PASS |
+| MB_DB_USER | PASS |
+| MB_DB_PASS | PASS |
+| Archivo encontrado | PASS |
+| **RESULTADO FINAL** | **PASS** |
+
+## Bloqueos
+
+Ninguno.
+
 ## Próximo paso
 
-Todas las features completadas. Sesión cerrada.
+**Fase 1 · Actividad 2** — Probar §4 del manual (NSSM) desde cero en VM limpia.
