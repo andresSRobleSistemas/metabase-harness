@@ -12,6 +12,7 @@ Este manual describe cómo instalar, configurar, parametrizar y validar Metabase
 Windows VM
  └── C:\metabase\
       ├── app\metabase.jar
+      ├── backup\                    ← backups de config y BD
       ├── config\metabase-env.ps1   ← variables por cliente
       ├── logs\                      ← stdout y stderr rotados
       ├── nssm\nssm.exe
@@ -77,6 +78,7 @@ Validado. Ver evidencia completa en `progress/current.md`.
 ```
 C:\metabase\
  ├── app\metabase.jar
+ ├── backup\
  ├── config\metabase-env.ps1
  ├── logs\
  ├── nssm\nssm.exe

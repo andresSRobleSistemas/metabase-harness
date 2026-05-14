@@ -17,10 +17,10 @@ Write-Host "PASS: Servicio encontrado."
 $service | Format-Table Name, DisplayName, Status, StartType -AutoSize
 
 if ($service.Status -ne "Running") {
-    Write-Host "OBSERVED: El servicio existe pero no está corriendo."
+    Write-Host "OBSERVED: El servicio existe pero no esta corriendo."
     Write-Host "Sugerencia: Start-Service -Name '$ServiceName'"
     exit 0
 }
 
-Write-Host "PASS: Servicio en ejecución."
+Write-Host "PASS: Servicio en ejecucion."
 exit 0

@@ -221,14 +221,52 @@ Ninguno.
 
 **Decisión registrada:** PostgreSQL es prerequisito duro, no parte del instalador automatizado.
 
+### Cambios adicionales · 2026-05-14 (validación PostgreSQL mejorada)
+
+| Archivo | Cambio |
+|---|---|
+| `scripts/validate_metabase_env.ps1` | Nueva sección [2] con detección de servicio postgresql*, puerto 5432 y psql.exe. Secciones renumeradas [3]-[6]. Em dashes reemplazados por guiones ASCII (fix encoding CP1252 en Windows). |
+| `docs/checklist-instalacion-limpia.md` | Fase 0.4 actualizada: reemplaza `psql --version` por referencia a sección [2] del script con tabla de interpretación. |
+
+### Evidencia — server-erp-fore · 2026-05-14 — Fase 0 del checklist
+
+**VM:** server-erp-fore · **Estado:** VM limpia
+
+| Paso | Check | Estado | Detalle |
+|---|---|---|---|
+| 0.1 | Java en PATH | PASS | OpenJDK 21.0.11 LTS (Temurin) |
+| 0.2 | JAVA_HOME definido | PASS | Definido + java.exe existe en ruta |
+| 0.3/0.4 | validate_metabase_env.ps1 (sección [2]) | OBSERVED | PostgreSQL no instalado — esperado en VM limpia |
+| [2] | Servicio postgresql* | OBSERVED | No detectado — esperado |
+| [2] | Puerto 5432 | OBSERVED | No responde — esperado |
+| [2] | psql.exe | OBSERVED | No encontrado — esperado |
+| [3] | Puerto 3000 | PASS | Disponible |
+| [4] | Servicio Metabase | OBSERVED | No instalado aún — esperado |
+| [5] | metabase.jar | OBSERVED | No copiado aún — esperado |
+| [6] | Variables MB_* | OBSERVED | No definidas aún — esperado |
+| **RESULTADO** | | **OBSERVED** | Correcto para VM limpia |
+
+**Nota cosmética:** caracteres con tilde (`ó`, `ú`, `á`) muestran garbled text en consola Windows — no afecta la lógica del script.
+
+**Decisión:** PostgreSQL será instalado antes de Fase 3 y Fase 5. Fases 1 y 2 se pueden ejecutar sin él.
+
+### Evidencia — Fase 1 · server-erp-fore · 2026-05-14
+
+| Carpeta | Estado |
+|---|---|
+| `C:\metabase\app` | `[OK]` — creada 17:31 |
+| `C:\metabase\backup` | `[OK]` — creada post-corrección |
+| `C:\metabase\config` | `[OK]` — creada 17:31 |
+| `C:\metabase\logs` | `[OK]` — creada 17:31 |
+| `C:\metabase\nssm` | `[OK]` — creada 17:32 |
+| **Verificacion Get-ChildItem** | `[OK]` — 5 carpetas presentes |
+
 ### Pendiente
 
-- Confirmar PostgreSQL instalado en VM destino.
-- Confirmar JAVA_HOME definido en VM destino.
-- Ejecutar las 7 fases del checklist y completar casillas.
-- Documentar cualquier desvío del procedimiento NSSM.
-- Registrar evidencia real en esta sección.
+- Fase 2: copiar metabase.jar y nssm.exe a la VM.
+- Instalar PostgreSQL en server-erp-fore (antes de Fase 3 y 5).
+- Ejecutar Fases 3-7 y completar casillas.
 
-## Próximo paso
+## Proximo paso
 
-Ejecutar Fase 0 del checklist en la VM real. Validar 0.2 (JAVA_HOME) y 0.4 (PostgreSQL) antes de avanzar.
+Fase 2 del checklist: copiar metabase.jar y nssm.exe a la VM.

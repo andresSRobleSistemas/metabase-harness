@@ -14,7 +14,7 @@ Write-Host ""
 $overallStatus = "PASS"
 
 function Mark-Fail($Message) {
-    global:overallStatus = "FAIL"
+    $global:overallStatus = "FAIL"
     Write-Host "FAIL: $Message"
 }
 
@@ -31,25 +31,65 @@ try {
     Write-Host "PASS: Java responde."
     $javaOutput | ForEach-Object { Write-Host "  $_" }
 } catch {
-    Mark-Fail "Java no disponible o no está en PATH."
+    Mark-Fail "Java no disponible o no esta en PATH."
 }
 
 Write-Host ""
-Write-Host "[2] Validando puerto $Port..."
+Write-Host "[2] Validando PostgreSQL..."
+$pgServicio = Get-Service -Name "postgresql*" -ErrorAction SilentlyContinue
+if ($pgServicio) {
+    foreach ($svc in $pgServicio) {
+        if ($svc.Status -eq "Running") {
+            Write-Host "PASS: Servicio $($svc.Name) - Estado: Running"
+        } else {
+            Mark-Observed "Servicio $($svc.Name) encontrado pero no esta Running - Estado: $($svc.Status)"
+        }
+    }
+} else {
+    Mark-Observed "PostgreSQL no instalado - no se detecto ningun servicio postgresql*"
+}
+
+try {
+    $tcp = New-Object System.Net.Sockets.TcpClient
+    $tcp.Connect("127.0.0.1", 5432)
+    $tcp.Close()
+    Write-Host "PASS: Puerto 5432 escuchando en localhost"
+} catch {
+    if ($pgServicio) {
+        Mark-Observed "Puerto 5432 no responde aunque se detecto servicio postgresql*"
+    } else {
+        Write-Host "OBSERVED: Puerto 5432 no responde - esperado si PostgreSQL no esta instalado"
+    }
+}
+
+$psqlCmd = Get-Command psql -ErrorAction SilentlyContinue
+if ($psqlCmd) {
+    Write-Host "PASS: psql.exe en PATH - $($psqlCmd.Source)"
+} else {
+    $psqlFound = Get-ChildItem "C:\Program Files\PostgreSQL" -Recurse -Filter "psql.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($psqlFound) {
+        Write-Host "OBSERVED: psql.exe no esta en PATH - encontrado en $($psqlFound.FullName)"
+    } else {
+        Write-Host "OBSERVED: psql.exe no encontrado en PATH ni en C:\Program Files\PostgreSQL"
+    }
+}
+
+Write-Host ""
+Write-Host "[3] Validando puerto $Port..."
 try {
     $portUsage = Get-NetTCPConnection -LocalPort $Port -ErrorAction SilentlyContinue
     if ($portUsage) {
-        Mark-Observed "El puerto $Port está en uso."
+        Mark-Observed "El puerto $Port esta en uso."
         $portUsage | Select-Object LocalAddress, LocalPort, State, OwningProcess | Format-Table -AutoSize
     } else {
         Write-Host "PASS: Puerto $Port disponible."
     }
 } catch {
-    Mark-Observed "No se pudo verificar el puerto con Get-NetTCPConnection. Revisar permisos o versión de Windows."
+    Mark-Observed "No se pudo verificar el puerto con Get-NetTCPConnection. Revisar permisos o version de Windows."
 }
 
 Write-Host ""
-Write-Host "[3] Buscando servicio Metabase..."
+Write-Host "[4] Buscando servicio Metabase..."
 try {
     $services = Get-Service | Where-Object {
         $_.Name -like $ServiceNamePattern -or $_.DisplayName -like $ServiceNamePattern
@@ -59,14 +99,14 @@ try {
         Write-Host "PASS: Servicio relacionado encontrado."
         $services | Format-Table Name, DisplayName, Status, StartType -AutoSize
     } else {
-        Mark-Observed "No se encontró servicio asociado a Metabase. Puede ser normal si aún no fue instalado."
+        Mark-Observed "No se encontro servicio asociado a Metabase. Puede ser normal si aun no fue instalado."
     }
 } catch {
     Mark-Observed "No se pudo consultar servicios."
 }
 
 Write-Host ""
-Write-Host "[4] Buscando metabase.jar..."
+Write-Host "[5] Buscando metabase.jar..."
 $jarPath = Join-Path $InstallPath "metabase.jar"
 if (Test-Path $jarPath) {
     Write-Host "PASS: metabase.jar encontrado en $jarPath"
@@ -75,7 +115,7 @@ if (Test-Path $jarPath) {
 }
 
 Write-Host ""
-Write-Host "[5] Revisando variables de entorno MB_*..."
+Write-Host "[6] Revisando variables de entorno MB_*..."
 $mbVars = Get-ChildItem Env: | Where-Object { $_.Name -like "MB_*" }
 if ($mbVars) {
     Write-Host "OBSERVED: Variables MB_* encontradas. Se muestran nombres, no valores sensibles:"
