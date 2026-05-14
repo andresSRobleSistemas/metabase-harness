@@ -62,9 +62,10 @@ Validado. Ver evidencia completa en `progress/current.md`.
 - `metabase.jar` ubicado en `C:\metabase\app\` (ruta de referencia).
 - Puerto 3000 disponible (o identificado si ya está en uso).
 
-### Procedimiento de instalación (borrador — pendiente de validación)
+### Procedimiento de instalación
 
-> Completar con el método real utilizado en server-erp-odon (NSSM, sc.exe u otro).
+> ⚠️ Reconstruido desde server-erp-odon · 2026-05-13. **Pendiente de validación desde cero en VM limpia.**
+> Usar `docs/checklist-instalacion-limpia.md` para ejecutar y documentar esa validación.
 
 ### Estructura de instalación de referencia
 
@@ -138,7 +139,7 @@ powershell -ExecutionPolicy Bypass -File .\validate_metabase_api.ps1 -BaseUrl "h
 
 ### Estado
 
-Validado en server-erp-odon · 2026-05-13. Procedimiento reconstruido — pendiente de prueba en instalación desde cero.
+⚠️ Pendiente de validación desde cero. Ver `docs/checklist-instalacion-limpia.md`.
 
 ## 5. Parametrización por cliente
 

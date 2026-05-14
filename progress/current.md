@@ -197,6 +197,28 @@ Ninguno.
 
 Ninguno.
 
+---
+
+## Fase 1 — Solidificar · Actividad 2
+
+**Tarea:** Checklist de instalación limpia + corrección de etiquetas en §4
+**Estado:** `in_progress` — checklist creado, pendiente de ejecución en VM limpia
+**Fecha:** 2026-05-14
+
+### Cambios realizados
+
+| Archivo | Cambio |
+|---|---|
+| `docs/checklist-instalacion-limpia.md` | Creado — 7 fases, comandos exactos, evidencia por paso |
+| `docs/manual-instalacion-metabase.md §4` | Etiquetas corregidas — elimina contradicción borrador/validado |
+
+### Pendiente
+
+- Asignar VM limpia para ejecución del checklist.
+- Ejecutar las 7 fases y completar las casillas.
+- Documentar cualquier desvío del procedimiento NSSM.
+- Registrar evidencia real en esta sección.
+
 ## Próximo paso
 
-**Fase 1 · Actividad 2** — Probar §4 del manual (NSSM) desde cero en VM limpia.
+Ejecutar `docs/checklist-instalacion-limpia.md` en una VM Windows limpia y pegar evidencia.
