@@ -274,12 +274,31 @@ Ninguno.
 **Plugins en origen:** pendiente de verificar en server-erp-prue.
 **Scripts:** ya presentes en `Desktop\scripts\` — paso 2.3 `[OK]`.
 
+### Evidencia — Prerequisitos completados · server-erp-fore · 2026-05-15
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Java 21 | PASS | OpenJDK 21.0.11 LTS (Temurin) |
+| JAVA_HOME | PASS | `C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot` |
+| PostgreSQL 18 | PASS | Servicio `postgresql-x64-18` Running |
+| Puerto 5432 | PASS | Escuchando en localhost |
+| psql en PATH | OBSERVED | Encontrado en `C:\Program Files\PostgreSQL\18\bin\psql.exe` — se agrega en nuevas sesiones |
+| Base `metabase_internal` | PASS | Creada con privilegios `CTc` para `metabase_app` |
+| Usuario `metabase_app` | PASS | Creado con password — contraseña gestionada fuera del repo |
+| metabase.jar | PASS | `C:\metabase\app\metabase.jar` (529 MB) |
+| Puerto 3000 | PASS | Disponible |
+| **validate_metabase_env.ps1** | **OBSERVED** | Esperado — servicio y config aun no instalados |
+
+**Incidencias resueltas:**
+- ERROR-005: Java y psql no en PATH en sesiones previas al cambio — resuelto con `fix_java_env.ps1`
+- PATH activado a nivel Machine para Java y psql
+
 ### Pendiente
 
-- Verificar plugins en `\\server-erp-prue\C$\metabase\app\plugins` (informativo).
-- Instalar PostgreSQL en server-erp-fore (antes de Fase 3 y 5).
-- Ejecutar Fases 3-13.
+- Fase 3: crear `metabase-env.ps1` con datos del cliente.
+- Fase 4: crear `start-metabase.ps1`.
+- Fases 5-13.
 
 ## Proximo paso
 
-Fase 3: instalar PostgreSQL 16 en server-erp-fore.
+Fase 3: crear `C:\metabase\config\metabase-env.ps1` con los parametros de server-erp-fore.

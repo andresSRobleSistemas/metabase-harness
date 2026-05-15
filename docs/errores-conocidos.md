@@ -179,3 +179,58 @@ Set-Location C:\metabase\app; & "$env:JAVA_HOME\bin\java.exe" -jar metabase.jar 
 ### Estado
 
 Resuelto — el email correcto es admin.roble@odontomisiones.com.ar. Login exitoso HTTP 200.
+
+---
+
+## ERROR-005 - PATH de Java o psql no disponible en sesión PowerShell actual
+
+### Contexto
+
+VM: cualquier VM cliente
+Feature: instalación desde cero
+Fecha: 2026-05-15
+
+### Síntoma
+
+```
+java : The term 'java' is not recognized...
+psql : The term 'psql' is not recognized...
+```
+
+Ocurre aunque Java o PostgreSQL estén instalados y el PATH del sistema haya sido actualizado.
+
+### Causa probable
+
+Los cambios al PATH a nivel Machine (registro de Windows) no se propagan automáticamente a sesiones de PowerShell que ya estaban abiertas antes del cambio. El proceso hijo creado por `powershell -File script.ps1` tampoco propaga `$env:PATH` al proceso padre.
+
+### Solución aplicada
+
+**Opción A — Propagar a la sesión actual sin cerrar:**
+
+```powershell
+$env:PATH += ";C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot\bin"
+```
+```powershell
+$env:PATH += ";C:\Program Files\PostgreSQL\18\bin"
+```
+
+**Opción B — Aplicar ambos en una línea:**
+
+```powershell
+$env:PATH += ";C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot\bin;C:\Program Files\PostgreSQL\18\bin"
+```
+
+**Opción C — Abrir nueva sesión de PowerShell** como Administrador después de haber ejecutado `fix_java_env.ps1`. La nueva sesión carga el PATH del sistema actualizado.
+
+### Verificación post-corrección
+
+```powershell
+java -version
+```
+```powershell
+psql --version
+```
+
+### Estado
+
+Documentado — ocurrió en server-erp-fore durante instalación de Java 21 + PostgreSQL 18.

@@ -109,7 +109,7 @@ powershell -ExecutionPolicy Bypass -File .\validate_metabase_env.ps1 -InstallPat
 
 **Si PostgreSQL no está instalado:**
 - Descargarlo desde `postgresql.org/download/windows/`
-- Instalar versión 15 o 16 LTS
+- Instalar versión 18 (versión validada en server-erp-prue)
 - Anotar el puerto (default: 5432) y la contraseña del usuario `postgres`
 - Marcar la opción "Add to PATH" durante la instalación
 - Crear la base y el usuario antes de avanzar a Fase 3:
@@ -126,7 +126,7 @@ psql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE metabase_internal TO metab
 
 **Si `psql.exe` no está en PATH pero fue encontrado:** usar la ruta completa reportada por el script. Ejemplo:
 ```powershell
-"C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "SELECT version();"
+"C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -c "SELECT version();"
 ```
 
 > ⚠️ La instalación de PostgreSQL es manual y no forma parte del instalador automatizado.
