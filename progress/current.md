@@ -158,6 +158,251 @@ Ninguno.
 
 Ninguno.
 
-## Próximo paso
+---
 
-Todas las features completadas. Sesión cerrada.
+## Fase 1 — Solidificar · Actividad 1
+
+**Tarea:** Corrección de `validate_metabase_db_env.ps1`
+**Estado:** `done`
+**Fecha:** 2026-05-14
+
+### Cambios realizados
+
+| Archivo | Cambio |
+|---|---|
+| `scripts/validate_metabase_db_env.ps1` | Reescrito — acepta `-EnvFile`, carga por dot-source, valida 6 vars incluyendo MB_DB_PASS |
+| `docs/verification.md` | Nueva sección "Validar configuración de base de datos" |
+
+### Qué se corrigió
+
+- El script anterior usaba `[Environment]::GetEnvironmentVariable()` — siempre devolvía FAIL porque las vars MB_* no están en el entorno del sistema.
+- El script nuevo carga `metabase-env.ps1` por dot-source antes de leer las variables.
+- MB_DB_PASS pasa de OBSERVED a requerida (FAIL si falta).
+- Se agrega validación de existencia del archivo antes de cargarlo.
+
+### Evidencia — server-erp-odon · 2026-05-14
+
+| Variable | Estado |
+|---|---|
+| MB_DB_TYPE | PASS |
+| MB_DB_HOST | PASS |
+| MB_DB_PORT | PASS |
+| MB_DB_DBNAME | PASS |
+| MB_DB_USER | PASS |
+| MB_DB_PASS | PASS |
+| Archivo encontrado | PASS |
+| **RESULTADO FINAL** | **PASS** |
+
+## Bloqueos
+
+Ninguno.
+
+---
+
+## Fase 1 — Solidificar · Actividad 2
+
+**Tarea:** Checklist de instalación limpia + corrección de etiquetas en §4
+**Estado:** `in_progress` — checklist creado, pendiente de ejecución en VM limpia
+**Fecha:** 2026-05-14
+
+### Cambios realizados
+
+| Archivo | Cambio |
+|---|---|
+| `docs/checklist-instalacion-limpia.md` | Creado — 7 fases, comandos exactos, evidencia por paso |
+| `docs/manual-instalacion-metabase.md §4` | Etiquetas corregidas — elimina contradicción borrador/validado |
+
+### Cambios adicionales · 2026-05-14 (gaps del diagnóstico OBSERVADO)
+
+| Archivo | Cambio |
+|---|---|
+| `docs/checklist-instalacion-limpia.md` | Fase 0 ampliada: verificación explícita de JAVA_HOME (0.2) y PostgreSQL como BLOQUEADO si no está (0.4) |
+| `docs/manual-instalacion-metabase.md §4` | Prerequisitos actualizados: JAVA_HOME y PostgreSQL explícitos |
+
+**Decisión registrada:** PostgreSQL es prerequisito duro, no parte del instalador automatizado.
+
+### Cambios adicionales · 2026-05-14 (validación PostgreSQL mejorada)
+
+| Archivo | Cambio |
+|---|---|
+| `scripts/validate_metabase_env.ps1` | Nueva sección [2] con detección de servicio postgresql*, puerto 5432 y psql.exe. Secciones renumeradas [3]-[6]. Em dashes reemplazados por guiones ASCII (fix encoding CP1252 en Windows). |
+| `docs/checklist-instalacion-limpia.md` | Fase 0.4 actualizada: reemplaza `psql --version` por referencia a sección [2] del script con tabla de interpretación. |
+
+### Evidencia — server-erp-fore · 2026-05-14 — Fase 0 del checklist
+
+**VM:** server-erp-fore · **Estado:** VM limpia
+
+| Paso | Check | Estado | Detalle |
+|---|---|---|---|
+| 0.1 | Java en PATH | PASS | OpenJDK 21.0.11 LTS (Temurin) |
+| 0.2 | JAVA_HOME definido | PASS | Definido + java.exe existe en ruta |
+| 0.3/0.4 | validate_metabase_env.ps1 (sección [2]) | OBSERVED | PostgreSQL no instalado — esperado en VM limpia |
+| [2] | Servicio postgresql* | OBSERVED | No detectado — esperado |
+| [2] | Puerto 5432 | OBSERVED | No responde — esperado |
+| [2] | psql.exe | OBSERVED | No encontrado — esperado |
+| [3] | Puerto 3000 | PASS | Disponible |
+| [4] | Servicio Metabase | OBSERVED | No instalado aún — esperado |
+| [5] | metabase.jar | OBSERVED | No copiado aún — esperado |
+| [6] | Variables MB_* | OBSERVED | No definidas aún — esperado |
+| **RESULTADO** | | **OBSERVED** | Correcto para VM limpia |
+
+**Nota cosmética:** caracteres con tilde (`ó`, `ú`, `á`) muestran garbled text en consola Windows — no afecta la lógica del script.
+
+**Decisión:** PostgreSQL será instalado antes de Fase 3 y Fase 5. Fases 1 y 2 se pueden ejecutar sin él.
+
+### Evidencia — Fase 1 · server-erp-fore · 2026-05-14
+
+| Carpeta | Estado |
+|---|---|
+| `C:\metabase\app` | `[OK]` — creada 17:31 |
+| `C:\metabase\backup` | `[OK]` — creada post-corrección |
+| `C:\metabase\config` | `[OK]` — creada 17:31 |
+| `C:\metabase\logs` | `[OK]` — creada 17:31 |
+| `C:\metabase\nssm` | `[OK]` — creada 17:32 |
+| **Verificacion Get-ChildItem** | `[OK]` — 5 carpetas presentes |
+
+### Evidencia — Fase 2 · server-erp-fore · 2026-05-14
+
+**Metodo de copia:** manual via RustDesk desde server-erp-prue
+**Origen:** `\\server-erp-prue\C$\metabase\`
+
+| Archivo | Destino | Tamano | Fecha origen | Estado |
+|---|---|---|---|---|
+| `metabase.jar` | `C:\metabase\app\metabase.jar` | 554.266.499 bytes (~529 MB) | 11/04/2026 10:01 | `[OK]` |
+| `nssm.exe` | `C:\metabase\nssm\nssm.exe` | 323,5 KB | 11/04/2026 10:34 | `[OK]` |
+
+**Plugins en origen:** pendiente de verificar en server-erp-prue.
+**Scripts:** ya presentes en `Desktop\scripts\` — paso 2.3 `[OK]`.
+
+### Evidencia — Prerequisitos completados · server-erp-fore · 2026-05-15
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Java 21 | PASS | OpenJDK 21.0.11 LTS (Temurin) |
+| JAVA_HOME | PASS | `C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot` |
+| PostgreSQL 18 | PASS | Servicio `postgresql-x64-18` Running |
+| Puerto 5432 | PASS | Escuchando en localhost |
+| psql en PATH | OBSERVED | Encontrado en `C:\Program Files\PostgreSQL\18\bin\psql.exe` — se agrega en nuevas sesiones |
+| Base `metabase_internal` | PASS | Creada con privilegios `CTc` para `metabase_app` |
+| Usuario `metabase_app` | PASS | Creado con password — contraseña gestionada fuera del repo |
+| metabase.jar | PASS | `C:\metabase\app\metabase.jar` (529 MB) |
+| Puerto 3000 | PASS | Disponible |
+| **validate_metabase_env.ps1** | **OBSERVED** | Esperado — servicio y config aun no instalados |
+
+**Incidencias resueltas:**
+- ERROR-005: Java y psql no en PATH en sesiones previas al cambio — resuelto con `fix_java_env.ps1`
+- PATH activado a nivel Machine para Java y psql
+
+### Evidencia — Fase 3 · server-erp-fore · 2026-05-15
+
+**Archivo:** `C:\metabase\config\metabase-env.ps1`
+**Script de validacion:** `validate_metabase_db_env.ps1`
+
+| Variable | Estado |
+|---|---|
+| Archivo encontrado | PASS |
+| MB_DB_TYPE | PASS |
+| MB_DB_HOST | PASS |
+| MB_DB_PORT | PASS |
+| MB_DB_DBNAME | PASS |
+| MB_DB_USER | PASS |
+| MB_DB_PASS | PASS |
+| **RESULTADO FINAL** | **PASS** |
+
+### Evidencia — Fase 4 · server-erp-fore · 2026-05-15
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Archivo existe | PASS | `C:\metabase\start-metabase.ps1` · 168 bytes · 14:38 |
+| Contenido correcto | PASS | dot-source + Set-Location + java -jar |
+
+### Evidencia — Fase 5 · server-erp-fore · 2026-05-15
+
+| Parametro | Valor | Estado |
+|---|---|---|
+| nssm.exe | presente | PASS |
+| Servicio instalado | `Service "Metabase" installed successfully!` | PASS |
+| AppDirectory | `C:\metabase\app` | PASS |
+| AppStdout | `C:\metabase\logs\metabase-stdout.log` | PASS |
+| AppStderr | `C:\metabase\logs\metabase-stderr.log` | PASS |
+| AppExit Default | Restart | PASS |
+| AppRotateFiles | 1 | PASS |
+| AppRotateOnline | 1 | PASS |
+| AppRotateBytes | 10485760 (10 MB) | PASS |
+| Get-Service | Running · Automatic | PASS |
+
+**Nota:** `nssm dump` no disponible en NSSM 2.24 — verificacion via `nssm get`. Ver ERROR-007.
+
+### Evidencia — Fase 6 · server-erp-fore · 2026-05-15
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Start-Service | PASS | Running |
+| /api/health | PASS | HTTP 200 · `{"status":"ok"}` |
+
+**Incidencia resuelta:** ERROR-006 — password incorrecta en `metabase-env.ps1` → loop de reinicios. Resuelto corrigiendo `MB_DB_PASS`.
+
+### Evidencia — Fase 7 · server-erp-fore · 2026-05-15
+
+**Script:** `validate_metabase_env.ps1 -InstallPath "C:\metabase\app"`
+
+| Seccion | Check | Estado |
+|---|---|---|
+| [1] | Java 21.0.11 LTS (Temurin) | PASS |
+| [2] | Servicio postgresql-x64-18 | PASS |
+| [2] | Puerto 5432 | PASS |
+| [2] | psql.exe en PATH | OBSERVED (encontrado, no en PATH de sesion) |
+| [3] | Puerto 3000 en uso | OBSERVED (Metabase activo — esperado) |
+| [4] | Servicio Metabase Running | PASS |
+| [5] | metabase.jar en C:\metabase\app | PASS |
+| [6] | Variables MB_* | OBSERVED (solo en contexto del servicio — esperado) |
+| **RESULTADO** | | **OBSERVED** |
+
+### Evidencia — Fase 8 + Conexion SQL Server · server-erp-fore · 2026-05-15
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Wizard completado | PASS | Usuario admin institucional creado |
+| Usuario SQL Server | INFO | INFORMES ya existia — Fase 9 del checklist no aplicable |
+| Conexion SQL Server | PASS | Nombre: Roble0003 - Reportes · Motor: sqlserver |
+| Host SQL Server | INFO | sql.internal.roble |
+| Puerto SQL Server | INFO | 1440 — parametro por cliente, no valor fijo global |
+| Base conectada | INFO | Roble0003 |
+| Usuario de conexion | INFO | INFORMES |
+| Prueba de conexion | PASS | Exitosa desde Metabase |
+
+**Nota:** credenciales no registradas en este documento.
+
+> **FUTURE_AUTOMATION — META-008:** alta de conexion SQL Server via API. Ver `feature_list.json`.
+
+---
+
+## Estado de la instalacion
+
+**COMPLETA** — server-erp-fore / Forestal · 2026-05-15
+
+Fases completadas: 0-10, 12-13. Fase 11 bloqueada — repo metabase-template no disponible aun.
+
+### Evidencia — Fase 12 · server-erp-fore · 2026-05-15
+
+| # | Script | Resultado |
+|---|---|---|
+| 12.1 | validate_metabase_env.ps1 | OBSERVED (esperado — Metabase activo) |
+| 12.2 | validate_metabase_service.ps1 | PASS |
+| 12.3 | validate_metabase_api.ps1 | PASS · HTTP 200 · `{"status":"ok"}` |
+| 12.4 | validate_metabase_login.ps1 | PASS · HTTP 200 |
+| 12.5 | validate_metabase_databases.ps1 | PASS · Roble0003 - Reportes (ID 2) · sqlserver |
+| 12.6 | validate_metabase_query.ps1 -DatabaseId 2 | PASS · 5 filas · ACT001, ASE270, ASE700, ASE706, ASE740 |
+
+### Validaciones pendientes antes de cerrar
+
+- [x] Revisor valida evidencia de Fases 0-8.
+- [ ] Fase 11: import de configuracion semantica del template — BLOQUEADA (repo no disponible).
+- [x] Fase 12: smoke tests completos — PASS.
+- [x] Fase 13: backup inicial — completado 2026-05-15.
+- [x] Actualizar ficha-parametrizacion-cliente.md con estado "Activo".
+- [x] Commit final con evidencia completa.
+
+## Proximo paso
+
+Revisor valida evidencia. Luego: Fases 11-13.

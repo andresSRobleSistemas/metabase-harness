@@ -16,7 +16,7 @@ Fecha: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
 
 ## Objetivo
 
-Registrar evidencia de validación Metabase.
+Registrar evidencia de validacion Metabase.
 
 ## Comandos ejecutados
 
@@ -34,7 +34,7 @@ Pendiente.
 
 Pendiente.
 
-## Próximo paso
+## Proximo paso
 
 Pendiente.
 "@ | Set-Content -Path $Path -Encoding UTF8

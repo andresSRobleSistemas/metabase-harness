@@ -12,6 +12,7 @@ Este manual describe cómo instalar, configurar, parametrizar y validar Metabase
 Windows VM
  └── C:\metabase\
       ├── app\metabase.jar
+      ├── backup\                    ← backups de config y BD
       ├── config\metabase-env.ps1   ← variables por cliente
       ├── logs\                      ← stdout y stderr rotados
       ├── nssm\nssm.exe
@@ -59,18 +60,25 @@ Validado. Ver evidencia completa en `progress/current.md`.
 ### Prerequisitos confirmados
 
 - Java 21 LTS instalado y en PATH.
+- `JAVA_HOME` definido y apuntando a `$env:JAVA_HOME\bin\java.exe` — requerido por `start-metabase.ps1`.
+- PostgreSQL instalado y accesible — **prerequisito duro, no automatizado**.
+- Base `metabase_internal` y usuario `metabase_app` creados en PostgreSQL.
 - `metabase.jar` ubicado en `C:\metabase\app\` (ruta de referencia).
 - Puerto 3000 disponible (o identificado si ya está en uso).
 
-### Procedimiento de instalación (borrador — pendiente de validación)
+> Ver `docs/checklist-instalacion-limpia.md §0` para los comandos de verificación de cada prerequisito.
 
-> Completar con el método real utilizado en server-erp-odon (NSSM, sc.exe u otro).
+### Procedimiento de instalación
+
+> Validado en server-erp-fore (Forestal) · 2026-05-15. Primera instalación desde cero completada.
+> Ver evidencia completa en `progress/current.md`.
 
 ### Estructura de instalación de referencia
 
 ```
 C:\metabase\
  ├── app\metabase.jar
+ ├── backup\
  ├── config\metabase-env.ps1
  ├── logs\
  ├── nssm\nssm.exe
@@ -138,7 +146,7 @@ powershell -ExecutionPolicy Bypass -File .\validate_metabase_api.ps1 -BaseUrl "h
 
 ### Estado
 
-Validado en server-erp-odon · 2026-05-13. Procedimiento reconstruido — pendiente de prueba en instalación desde cero.
+Validado en server-erp-fore (Forestal) · 2026-05-15. Ver `docs/checklist-instalacion-limpia.md`.
 
 ## 5. Parametrización por cliente
 
@@ -246,7 +254,7 @@ Parámetros por defecto (ajustar por cliente):
 | Parámetro | Descripción | Ejemplo |
 |---|---|---|
 | `-DbHost` | Host SQL Server | sql.internal.roble |
-| `-DbPort` | Puerto | 1443 |
+| `-DbPort` | Puerto SQL Server — **varía por cliente** | 1433 (default), 1440 (Forestal) |
 | `-DbName` | Nombre de la base | Roble0000 |
 | `-DbUser` | Usuario de solo lectura | INFORMES |
 | `-ConnName` | Nombre visible en Metabase | Roble0000 - Reportes |
