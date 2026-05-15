@@ -56,6 +56,36 @@ Valida:
 - respuesta HTTP;
 - tiempo de respuesta básico.
 
+## Generar configuración de cliente (Etapa 2)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\generate_metabase_config.ps1 -DryRun
+```
+
+Modo `-DryRun`: muestra el contenido que se generaría sin escribir ningún archivo. `MB_DB_PASS` aparece como `<REDACTED>`.
+
+Para generar el archivo real:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\generate_metabase_config.ps1 -OutputPath "C:\metabase\config\metabase-env.ps1"
+```
+
+El script solicita interactivamente:
+
+| Parámetro | Default |
+|---|---|
+| Nombre del cliente | — (requerido) |
+| MB_SITE_URL | — (requerido) |
+| Puerto Metabase | `3000` |
+| Host DB | `localhost` |
+| Puerto DB | `5432` |
+| Nombre DB | `metabase_internal` |
+| Usuario DB | `metabase_app` |
+| Password DB | — (requerido, entrada segura) |
+
+> El archivo generado contiene credenciales. No subir al repositorio.
+> Validar el resultado con `validate_metabase_db_env.ps1 -EnvFile "C:\metabase\config\metabase-env.ps1"`.
+
 ## Interpretación
 
 | Resultado | Significado |

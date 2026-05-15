@@ -85,7 +85,8 @@
 
 1. Copiar una sección existente como base.
 2. Completar todos los parámetros excepto `MB_DB_PASS`.
-3. Crear `C:\metabase\config\metabase-env.ps1` en la VM del cliente
-   usando `docs/templates/metabase-env.template.ps1` como base.
+3. Crear `C:\metabase\config\metabase-env.ps1` en la VM del cliente usando una de estas opciones:
+   - **Manual:** usar `docs/templates/metabase-env.template.ps1` como base y reemplazar placeholders.
+   - **Generador (Etapa 2):** ejecutar `scripts/generate_metabase_config.ps1` en la VM — ver `docs/verification.md`.
 4. Completar `MB_DB_PASS` directamente en la VM — no registrarlo aquí.
 5. Validar con `validate_metabase_db_env.ps1 -EnvFile "C:\metabase\config\metabase-env.ps1"`.
