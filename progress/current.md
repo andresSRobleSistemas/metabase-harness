@@ -293,12 +293,99 @@ Ninguno.
 - ERROR-005: Java y psql no en PATH en sesiones previas al cambio — resuelto con `fix_java_env.ps1`
 - PATH activado a nivel Machine para Java y psql
 
-### Pendiente
+### Evidencia — Fase 3 · server-erp-fore · 2026-05-15
 
-- Fase 3: crear `metabase-env.ps1` con datos del cliente.
-- Fase 4: crear `start-metabase.ps1`.
-- Fases 5-13.
+**Archivo:** `C:\metabase\config\metabase-env.ps1`
+**Script de validacion:** `validate_metabase_db_env.ps1`
+
+| Variable | Estado |
+|---|---|
+| Archivo encontrado | PASS |
+| MB_DB_TYPE | PASS |
+| MB_DB_HOST | PASS |
+| MB_DB_PORT | PASS |
+| MB_DB_DBNAME | PASS |
+| MB_DB_USER | PASS |
+| MB_DB_PASS | PASS |
+| **RESULTADO FINAL** | **PASS** |
+
+### Evidencia — Fase 4 · server-erp-fore · 2026-05-15
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Archivo existe | PASS | `C:\metabase\start-metabase.ps1` · 168 bytes · 14:38 |
+| Contenido correcto | PASS | dot-source + Set-Location + java -jar |
+
+### Evidencia — Fase 5 · server-erp-fore · 2026-05-15
+
+| Check | Estado | Detalle |
+|---|---|---|
+| nssm.exe presente | PASS | `C:\metabase\nssm\nssm.exe` |
+| Servicio instalado | PASS | `Service "Metabase" installed successfully!` |
+| AppDirectory | PASS | `C:\metabase\app` |
+| AppStdout | PASS | `C:\metabase\logs\metabase-stdout.log` |
+| AppStderr | PASS | `C:\metabase\logs\metabase-stderr.log` |
+| Get-Service | PASS | Status: Stopped · DisplayName: Metabase |
+
+### Evidencia — Fase 6 · server-erp-fore · 2026-05-15
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Start-Service | PASS | Running |
+| /api/health | PASS | HTTP 200 · `{"status":"ok"}` |
+
+**Incidencia resuelta:** ERROR-006 — password incorrecta en `metabase-env.ps1` → loop de reinicios. Resuelto corrigiendo `MB_DB_PASS`.
+
+### Evidencia — Fase 7 · server-erp-fore · 2026-05-15
+
+**Script:** `validate_metabase_env.ps1 -InstallPath "C:\metabase\app"`
+
+| Seccion | Check | Estado |
+|---|---|---|
+| [1] | Java 21.0.11 LTS (Temurin) | PASS |
+| [2] | Servicio postgresql-x64-18 | PASS |
+| [2] | Puerto 5432 | PASS |
+| [2] | psql.exe en PATH | OBSERVED (encontrado, no en PATH de sesion) |
+| [3] | Puerto 3000 en uso | OBSERVED (Metabase activo — esperado) |
+| [4] | Servicio Metabase Running | PASS |
+| [5] | metabase.jar en C:\metabase\app | PASS |
+| [6] | Variables MB_* | OBSERVED (solo en contexto del servicio — esperado) |
+| **RESULTADO** | | **OBSERVED** |
+
+### Evidencia — Fase 8 + Conexion SQL Server · server-erp-fore · 2026-05-15
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Wizard completado | PASS | Usuario admin institucional creado |
+| Usuario SQL Server | INFO | INFORMES ya existia — Fase 9 del checklist no aplicable |
+| Conexion SQL Server | PASS | Nombre: Roble0000 - Reportes · Motor: sqlserver |
+| Host SQL Server | INFO | sql.internal.roble |
+| Puerto SQL Server | INFO | 1440 — parametro por cliente, no valor fijo global |
+| Base conectada | INFO | Roble0000 |
+| Usuario de conexion | INFO | INFORMES |
+| Prueba de conexion | PASS | Exitosa desde Metabase |
+
+**Nota:** credenciales no registradas en este documento.
+
+> **FUTURE_AUTOMATION — META-008:** alta de conexion SQL Server via API. Ver `feature_list.json`.
+
+---
+
+## Estado de la instalacion
+
+**EN REVISION** — server-erp-fore / Forestal · 2026-05-15
+
+Fases completadas: 0 a 8 (incluyendo conexion SQL Server via wizard). Listo para revision.
+
+### Validaciones pendientes antes de cerrar
+
+- [ ] Revisor valida evidencia de Fases 0-8 en este documento.
+- [ ] Fase 11: import de configuracion semantica del template.
+- [ ] Fase 12: smoke tests completos (validate_metabase_env, service, api, login, databases, query).
+- [ ] Fase 13: backup inicial (metabase-env.ps1, start-metabase.ps1, metabase_internal).
+- [ ] Actualizar ficha-parametrizacion-cliente.md con estado "Activo".
+- [ ] Commit final con evidencia completa.
 
 ## Proximo paso
 
-Fase 3: crear `C:\metabase\config\metabase-env.ps1` con los parametros de server-erp-fore.
+Revisor valida evidencia. Luego: Fases 11-13.

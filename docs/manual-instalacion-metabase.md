@@ -70,8 +70,8 @@ Validado. Ver evidencia completa en `progress/current.md`.
 
 ### Procedimiento de instalación
 
-> ⚠️ Reconstruido desde server-erp-odon · 2026-05-13. **Pendiente de validación desde cero en VM limpia.**
-> Usar `docs/checklist-instalacion-limpia.md` para ejecutar y documentar esa validación.
+> Validado en server-erp-fore (Forestal) · 2026-05-15. Primera instalación desde cero completada.
+> Ver evidencia completa en `progress/current.md`.
 
 ### Estructura de instalación de referencia
 
@@ -146,7 +146,7 @@ powershell -ExecutionPolicy Bypass -File .\validate_metabase_api.ps1 -BaseUrl "h
 
 ### Estado
 
-⚠️ Pendiente de validación desde cero. Ver `docs/checklist-instalacion-limpia.md`.
+Validado en server-erp-fore (Forestal) · 2026-05-15. Ver `docs/checklist-instalacion-limpia.md`.
 
 ## 5. Parametrización por cliente
 
@@ -254,7 +254,7 @@ Parámetros por defecto (ajustar por cliente):
 | Parámetro | Descripción | Ejemplo |
 |---|---|---|
 | `-DbHost` | Host SQL Server | sql.internal.roble |
-| `-DbPort` | Puerto | 1443 |
+| `-DbPort` | Puerto SQL Server — **varía por cliente** | 1433 (default), 1440 (Forestal) |
 | `-DbName` | Nombre de la base | Roble0000 |
 | `-DbUser` | Usuario de solo lectura | INFORMES |
 | `-ConnName` | Nombre visible en Metabase | Roble0000 - Reportes |

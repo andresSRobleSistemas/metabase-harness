@@ -496,8 +496,16 @@ El `README.md` incluido en el ZIP debe documentar:
 
 | Campo | Valor |
 |---|---|
-| VM de prueba | Pendiente de asignar |
-| Fecha de ejecución | Pendiente |
-| Técnico | Pendiente |
-| Resultado final | Pendiente |
-| Evidencia en progress/ | Pendiente |
+| VM de prueba | server-erp-fore |
+| Cliente | Forestal |
+| Fecha de ejecución | 2026-05-14 / 2026-05-15 |
+| Técnico | Andrés Santa Cruz |
+| Fases completadas | 0 a 8 (incluyendo conexion SQL Server via wizard) |
+| Resultado parcial | EN REVISION — Fases 11-13 pendientes |
+| Evidencia en progress/ | `progress/current.md` |
+
+### Notas de ejecucion
+
+- **Fase 9:** no aplicable — usuario INFORMES preexistente en SQL Server. No fue necesario crear `metabase_reader`.
+- **Fase 10:** completada via wizard en Fase 8. Puerto SQL Server: 1440 (parametro por cliente).
+- **Fases 11-13:** pendientes de ejecutar.

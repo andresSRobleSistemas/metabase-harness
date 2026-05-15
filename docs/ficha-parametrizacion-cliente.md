@@ -56,7 +56,12 @@
 | `MB_SITE_NAME` | Forestal - Reportes |
 | `JAVA_OPTS` | `-Xmx768m -Xms256m` |
 | `PostgreSQL` | 18.4 |
-| `Estado` | En instalación — 2026-05-15 |
+| `SQL Server host` | sql.internal.roble |
+| `SQL Server puerto` | 1440 |
+| `SQL Server base` | Roble0000 |
+| `SQL Server usuario` | INFORMES (preexistente) |
+| `Conexion Metabase` | Roble0000 - Reportes |
+| `Estado` | En revision — Fases 11-13 pendientes · 2026-05-15 |
 
 ---
 
