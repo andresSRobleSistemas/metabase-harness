@@ -318,14 +318,20 @@ Ninguno.
 
 ### Evidencia — Fase 5 · server-erp-fore · 2026-05-15
 
-| Check | Estado | Detalle |
+| Parametro | Valor | Estado |
 |---|---|---|
-| nssm.exe presente | PASS | `C:\metabase\nssm\nssm.exe` |
-| Servicio instalado | PASS | `Service "Metabase" installed successfully!` |
-| AppDirectory | PASS | `C:\metabase\app` |
-| AppStdout | PASS | `C:\metabase\logs\metabase-stdout.log` |
-| AppStderr | PASS | `C:\metabase\logs\metabase-stderr.log` |
-| Get-Service | PASS | Status: Stopped · DisplayName: Metabase |
+| nssm.exe | presente | PASS |
+| Servicio instalado | `Service "Metabase" installed successfully!` | PASS |
+| AppDirectory | `C:\metabase\app` | PASS |
+| AppStdout | `C:\metabase\logs\metabase-stdout.log` | PASS |
+| AppStderr | `C:\metabase\logs\metabase-stderr.log` | PASS |
+| AppExit Default | Restart | PASS |
+| AppRotateFiles | 1 | PASS |
+| AppRotateOnline | 1 | PASS |
+| AppRotateBytes | 10485760 (10 MB) | PASS |
+| Get-Service | Running · Automatic | PASS |
+
+**Nota:** `nssm dump` no disponible en NSSM 2.24 — verificacion via `nssm get`. Ver ERROR-007.
 
 ### Evidencia — Fase 6 · server-erp-fore · 2026-05-15
 
@@ -358,10 +364,10 @@ Ninguno.
 |---|---|---|
 | Wizard completado | PASS | Usuario admin institucional creado |
 | Usuario SQL Server | INFO | INFORMES ya existia — Fase 9 del checklist no aplicable |
-| Conexion SQL Server | PASS | Nombre: Roble0000 - Reportes · Motor: sqlserver |
+| Conexion SQL Server | PASS | Nombre: Roble0003 - Reportes · Motor: sqlserver |
 | Host SQL Server | INFO | sql.internal.roble |
 | Puerto SQL Server | INFO | 1440 — parametro por cliente, no valor fijo global |
-| Base conectada | INFO | Roble0000 |
+| Base conectada | INFO | Roble0003 |
 | Usuario de conexion | INFO | INFORMES |
 | Prueba de conexion | PASS | Exitosa desde Metabase |
 
@@ -373,18 +379,29 @@ Ninguno.
 
 ## Estado de la instalacion
 
-**EN REVISION** — server-erp-fore / Forestal · 2026-05-15
+**COMPLETA** — server-erp-fore / Forestal · 2026-05-15
 
-Fases completadas: 0 a 8 (incluyendo conexion SQL Server via wizard). Listo para revision.
+Fases completadas: 0-10, 12-13. Fase 11 bloqueada — repo metabase-template no disponible aun.
+
+### Evidencia — Fase 12 · server-erp-fore · 2026-05-15
+
+| # | Script | Resultado |
+|---|---|---|
+| 12.1 | validate_metabase_env.ps1 | OBSERVED (esperado — Metabase activo) |
+| 12.2 | validate_metabase_service.ps1 | PASS |
+| 12.3 | validate_metabase_api.ps1 | PASS · HTTP 200 · `{"status":"ok"}` |
+| 12.4 | validate_metabase_login.ps1 | PASS · HTTP 200 |
+| 12.5 | validate_metabase_databases.ps1 | PASS · Roble0003 - Reportes (ID 2) · sqlserver |
+| 12.6 | validate_metabase_query.ps1 -DatabaseId 2 | PASS · 5 filas · ACT001, ASE270, ASE700, ASE706, ASE740 |
 
 ### Validaciones pendientes antes de cerrar
 
-- [ ] Revisor valida evidencia de Fases 0-8 en este documento.
-- [ ] Fase 11: import de configuracion semantica del template.
-- [ ] Fase 12: smoke tests completos (validate_metabase_env, service, api, login, databases, query).
-- [ ] Fase 13: backup inicial (metabase-env.ps1, start-metabase.ps1, metabase_internal).
-- [ ] Actualizar ficha-parametrizacion-cliente.md con estado "Activo".
-- [ ] Commit final con evidencia completa.
+- [x] Revisor valida evidencia de Fases 0-8.
+- [ ] Fase 11: import de configuracion semantica del template — BLOQUEADA (repo no disponible).
+- [x] Fase 12: smoke tests completos — PASS.
+- [x] Fase 13: backup inicial — completado 2026-05-15.
+- [x] Actualizar ficha-parametrizacion-cliente.md con estado "Activo".
+- [x] Commit final con evidencia completa.
 
 ## Proximo paso
 

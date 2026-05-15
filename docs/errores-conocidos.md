@@ -234,3 +234,80 @@ psql --version
 ### Estado
 
 Documentado — ocurrió en server-erp-fore durante instalación de Java 21 + PostgreSQL 18.
+
+---
+
+## ERROR-006 - Metabase en loop de reinicios por password incorrecta en metabase-env.ps1
+
+### Contexto
+
+VM: server-erp-fore
+Feature: instalacion desde cero - Fase 6
+Fecha: 2026-05-15
+
+### Sintoma
+
+Servicio en `Running` pero `/api/health` no responde. Log stdout muestra reinicios cada ~37 segundos con solo dos lineas:
+
+```
+INFO metabase.util :: Maximum memory available to JVM: 768,0 MB
+INFO util.encryption :: Saved credentials encryption is DISABLED...
+```
+
+### Error (stderr)
+
+```
+Caused by: org.postgresql.util.PSQLException: FATAL: la autentificacion password fallo para el usuario "metabase_app"
+```
+
+### Causa probable
+
+El valor de `MB_DB_PASS` en `metabase-env.ps1` no coincide con la password del usuario `metabase_app` en PostgreSQL.
+
+### Solucion aplicada
+
+Editar `C:\metabase\config\metabase-env.ps1` con la password correcta y reiniciar el servicio:
+
+```powershell
+Stop-Service -Name Metabase
+notepad C:\metabase\config\metabase-env.ps1
+Start-Service -Name Metabase
+```
+
+### Estado
+
+Resuelto — server-erp-fore · 2026-05-15. Metabase responde HTTP 200 en /api/health.
+
+---
+
+## ERROR-007 - nssm dump no disponible en NSSM 2.24
+
+### Contexto
+
+VM: cualquier VM cliente con NSSM 2.24
+Feature: instalacion desde cero - Fase 5
+Fecha: 2026-05-15
+
+### Sintoma
+
+```
+C:\metabase\nssm\nssm.exe dump Metabase
+```
+
+Devuelve el texto de ayuda general de NSSM en lugar de la configuracion del servicio.
+
+### Causa probable
+
+El subcomando `dump` no existe en NSSM 2.24 (2014-08-31). Puede haber sido agregado en versiones posteriores o nunca existio.
+
+### Solucion aplicada
+
+Verificar parametros individuales con `nssm get`:
+
+```powershell
+C:\metabase\nssm\nssm.exe get Metabase AppDirectory ; C:\metabase\nssm\nssm.exe get Metabase AppStdout ; C:\metabase\nssm\nssm.exe get Metabase AppStderr ; C:\metabase\nssm\nssm.exe get Metabase AppExit ; C:\metabase\nssm\nssm.exe get Metabase AppRotateFiles ; C:\metabase\nssm\nssm.exe get Metabase AppRotateOnline ; C:\metabase\nssm\nssm.exe get Metabase AppRotateBytes
+```
+
+### Estado
+
+Documentado — limitacion conocida de NSSM 2.24. No afecta el funcionamiento del servicio.

@@ -247,13 +247,17 @@ Get-Content "C:\metabase\start-metabase.ps1"
 | 5.12 | `C:\metabase\nssm\nssm.exe set Metabase Start SERVICE_AUTO_START` | `[ ]` |
 
 **Verificación de la configuración antes de iniciar:**
+
+> ⚠️ `nssm dump` no está disponible en NSSM 2.24 — devuelve la ayuda general. Ver ERROR-007.
+> Usar `nssm get` por parámetro:
+
 ```powershell
-C:\metabase\nssm\nssm.exe dump Metabase
+C:\metabase\nssm\nssm.exe get Metabase AppDirectory ; C:\metabase\nssm\nssm.exe get Metabase AppStdout ; C:\metabase\nssm\nssm.exe get Metabase AppStderr ; C:\metabase\nssm\nssm.exe get Metabase AppExit Default ; C:\metabase\nssm\nssm.exe get Metabase AppRotateFiles ; C:\metabase\nssm\nssm.exe get Metabase AppRotateOnline ; C:\metabase\nssm\nssm.exe get Metabase AppRotateBytes
 ```
 
-| Estado esperado | 12 líneas con los parámetros configurados |
+| Estado esperado | 7 valores en orden: ruta app, stdout, stderr, Restart, 1, 1, 10485760 |
 |---|---|
-| Evidencia a capturar | Output completo de `nssm dump` |
+| Evidencia a capturar | Output de los 7 `nssm get` |
 
 ---
 

@@ -58,10 +58,10 @@
 | `PostgreSQL` | 18.4 |
 | `SQL Server host` | sql.internal.roble |
 | `SQL Server puerto` | 1440 |
-| `SQL Server base` | Roble0000 |
+| `SQL Server base` | Roble0003 |
 | `SQL Server usuario` | INFORMES (preexistente) |
-| `Conexion Metabase` | Roble0000 - Reportes |
-| `Estado` | En revision — Fases 11-13 pendientes · 2026-05-15 |
+| `Conexion Metabase` | Roble0003 - Reportes |
+| `Estado` | Activo — instalacion completa 2026-05-15 · Fase 11 pendiente (repo metabase-template) |
 
 ---
 

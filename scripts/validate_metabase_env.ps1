@@ -26,12 +26,24 @@ function Mark-Observed($Message) {
 }
 
 Write-Host "[1] Validando Java..."
-try {
-    $javaOutput = java -version 2>&1
-    Write-Host "PASS: Java responde."
-    $javaOutput | ForEach-Object { Write-Host "  $_" }
-} catch {
-    Mark-Fail "Java no disponible o no esta en PATH."
+$javaCmd = $null
+if (Get-Command java -ErrorAction SilentlyContinue) {
+    $javaCmd = "java"
+} elseif ($env:JAVA_HOME -and (Test-Path "$env:JAVA_HOME\bin\java.exe")) {
+    $javaCmd = "$env:JAVA_HOME\bin\java.exe"
+    Write-Host "OBSERVED: java no esta en PATH - usando JAVA_HOME como fallback"
+}
+
+if ($javaCmd) {
+    try {
+        $javaOutput = & $javaCmd -version 2>&1
+        Write-Host "PASS: Java responde."
+        $javaOutput | ForEach-Object { Write-Host "  $_" }
+    } catch {
+        Mark-Fail "Java encontrado pero no responde."
+    }
+} else {
+    Mark-Fail "Java no disponible - no encontrado en PATH ni en JAVA_HOME."
 }
 
 Write-Host ""

@@ -63,6 +63,38 @@
       ]
     },
     {
+      "id": "META-008",
+      "title": "Automatizar alta de base de reportes SQL Server en Metabase",
+      "status": "future",
+      "etapa": "Etapa 2",
+      "description": "Script y skill para crear la conexion a SQL Server en Metabase via API, sin intervención manual en el wizard. Solo implementar despues de validar el flujo manualmente.",
+      "script_sugerido": "scripts/connect_metabase_sqlserver.ps1",
+      "skill_sugerida": "metabase-datasource-connection-skill",
+      "inputs": [
+        "URL de Metabase",
+        "email admin Metabase",
+        "password admin Metabase",
+        "nombre visible de la conexion",
+        "host SQL Server",
+        "puerto SQL Server",
+        "nombre de base de datos",
+        "usuario SQL Server",
+        "password SQL Server"
+      ],
+      "riesgos_que_automatiza": [
+        "errores de tipeo en host, puerto, usuario o nombre de base",
+        "conexiones mal nombradas",
+        "falta de evidencia de validacion"
+      ],
+      "acceptance_criteria": [
+        "Login contra Metabase via API.",
+        "Creacion de datasource via API.",
+        "Prueba de conexion validada.",
+        "Consulta simple de validacion ejecutada.",
+        "Evidencia registrada sin credenciales."
+      ]
+    },
+    {
       "id": "META-007",
       "title": "Generador asistido de configuración Metabase",
       "status": "pending",
