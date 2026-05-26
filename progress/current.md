@@ -477,6 +477,54 @@ Fases completadas: 0-10, 12-13. Fase 11 bloqueada — repo metabase-template no 
 
 ---
 
+### Evidencia — META-010 Ejecucion real · server-erp-fore · 2026-05-26
+
+**Script:** `update_vm_scripts.ps1 -DestPath C:\metabase\scripts`
+**VM:** server-erp-fore · **Origen:** `C:\Users\administrador\Desktop\scripts`
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Script ejecuta sin errores | PASS | |
+| Scripts encontrados en origen | PASS | 14 archivos .ps1 |
+| Todos en SKIP [OK] | PASS | Carpeta destino ya existia con scripts actualizados |
+| Nuevos copiados | 0 | Ya estaban presentes |
+| Sin cambios | 14 | Timestamps iguales o mas nuevos en destino |
+| RESULTADO FINAL | **PASS** | `C:\metabase\scripts` confirmada con 14 scripts |
+
+**Nota:** La carpeta `C:\metabase\scripts` ya existia con los scripts actualizados al momento de la ejecucion. El script valido el estado correctamente sin sobreescribir.
+
+---
+
+### Evidencia — META-011 DryRun · server-erp-fore · 2026-05-26
+
+**Script:** `run_smoke_tests.ps1 -DryRun`
+
+| Check | Estado |
+|---|---|
+| Script ejecuta sin errores | PASS |
+| 6 checks listados correctamente | PASS |
+| URL y DB ID resueltos desde defaults | PASS |
+| No pide credenciales en DryRun | PASS |
+
+---
+
+### Evidencia — META-011 Ejecucion real · server-erp-fore · 2026-05-26
+
+**Script:** `run_smoke_tests.ps1` (defaults: BaseUrl=http://localhost:3000, DatabaseId=2)
+
+| # | Check | Estado | Detalle |
+|---|---|---|---|
+| 1 | Servicio Metabase | PASS | Running - StartType: Automatic |
+| 2 | metabase.jar | PASS | 529 MB en C:\metabase\app\metabase.jar |
+| 3 | /api/health | PASS | HTTP 200 - status: ok |
+| 4 | Login API | PASS | HTTP 200 - token obtenido |
+| 5 | Bases de datos | PASS | 2 bases: Roble0003 - Reportes, Sample Database |
+| 6 | Consulta SQL (DB 2) | PASS | 5 filas devueltas |
+
+**RESULTADO FINAL: PASS (6/6)**
+
+---
+
 ## Proximo paso
 
-META-010: ejecutar `update_vm_scripts.ps1` sin `-DryRun` en server-erp-fore para copiar los 14 scripts a `C:\metabase\scripts\`.
+META-011 cerrada. Siguiente: orquestador `install_metabase.ps1` (META-012 / opcion C del plan).

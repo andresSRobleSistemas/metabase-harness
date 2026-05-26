@@ -112,6 +112,22 @@
       ]
     },
     {
+      "id": "META-011",
+      "title": "Smoke tests consolidados post-instalacion",
+      "status": "done",
+      "etapa": "Etapa 2",
+      "description": "Script run_smoke_tests.ps1 que ejecuta los 6 checks de Fase 12 en una sola pasada. Pide credenciales una vez y produce un resumen PASS/FAIL al final.",
+      "script": "scripts/run_smoke_tests.ps1",
+      "acceptance_criteria": [
+        "Checks: servicio, jar, /api/health, login, /api/database, /api/dataset.",
+        "Credenciales pedidas una sola vez para los 3 checks de API.",
+        "Resumen final con contadores PASS/FAIL/OTROS.",
+        "RESULTADO FINAL: PASS si ningun check falla.",
+        "Modo -DryRun muestra plan sin ejecutar ni pedir credenciales.",
+        "Probado en modo -DryRun antes de marcar como done."
+      ]
+    },
+    {
       "id": "META-010",
       "title": "Sincronizar scripts a VM",
       "status": "done",
