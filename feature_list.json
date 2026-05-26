@@ -161,29 +161,54 @@
       ]
     },
     {
-      "id": "META-013",
-      "title": "Aplicar template semantico a cliente nuevo",
-      "status": "ready",
+      "id": "META-014",
+      "title": "Instalar Java 21 (Temurin) automatizado",
+      "status": "done",
       "etapa": "Etapa 3",
-      "description": "Script apply_template.ps1 que corre desde server-erp-prue, activa el venv Python y ejecuta bootstrap_template.py apuntando al Metabase del cliente nuevo. Requiere git pull previo en C:\\repos\\metabase-template.",
-      "script": "scripts/apply_template.ps1",
+      "description": "Script install_java.ps1 que verifica si Java 21 ya esta instalado y lo instala solo si no lo esta. Consulta la API de Adoptium para obtener la URL del MSI mas reciente y lo instala silenciosamente con JAVA_HOME y PATH automaticos.",
+      "script": "scripts/install_java.ps1",
+      "acceptance_criteria": [
+        "Si Java 21 ya esta instalado: informa y sale con PASS sin reinstalar.",
+        "Si no esta: descarga MSI de Adoptium Temurin 21 via BITS.",
+        "Instala silenciosamente con JAVA_HOME y PATH configurados.",
+        "Verifica java -version muestra 21.x tras la instalacion.",
+        "Elimina el MSI al finalizar.",
+        "Modo -DryRun muestra plan sin descargar ni instalar.",
+        "Probado en modo -DryRun antes de marcar como done."
+      ]
+    },
+    {
+      "id": "META-013",
+      "title": "Template semantico: export en template VM e import en cliente",
+      "status": "in_progress",
+      "etapa": "Etapa 3",
+      "description": "Flujo GitHub: server-erp-prue genera el export nativo (export_template.ps1), hace commit+push al repo metabase-template. La VM cliente hace git pull y ejecuta import_template_local.ps1 localmente. No requiere Python ni conectividad TCP entre VMs.",
+      "nota": "export_template.ps1 e import_template_local.ps1 requieren Metabase Enterprise. No usar con OSS (v0.x).",
+      "scripts": [
+        "scripts/apply_template_local.ps1 (Fase 11 - corre en VM cliente contra localhost)",
+        "scripts/apply_template.ps1 (alternativo - API remota desde server-erp-prue)",
+        "scripts/export_template.ps1 (solo Enterprise - no disponible en v0.x)",
+        "scripts/import_template_local.ps1 (solo Enterprise - no disponible en v0.x)"
+      ],
+      "flujo": [
+        "1. VM cliente: git clone/pull C:\\repos\\metabase-template",
+        "2. VM cliente: apply_template_local.ps1 -DbName 'Nombre base' contra localhost:3000",
+        "3. Validacion visual en Metabase del cliente"
+      ],
       "prerequisitos": [
-        "server-erp-prue tiene C:\\repos\\metabase-template clonado y actualizado (git pull)",
-        "venv activo con requirements instalados",
-        "Conectividad TCP desde server-erp-prue hacia URL del Metabase cliente",
-        "Credenciales admin del Metabase cliente",
-        "Nombre exacto de la base de datos en Metabase (--db-name)"
+        "VM cliente tiene Git y el repo metabase-template clonado en C:\\repos\\metabase-template",
+        "VM cliente tiene Metabase activo en localhost:3000",
+        "Credenciales admin del Metabase del cliente"
       ],
       "acceptance_criteria": [
-        "Verifica Python venv disponible en C:\\repos\\metabase-template\\.venv",
-        "Verifica bootstrap_template.py y source/ accesibles.",
-        "Verifica /api/health del Metabase cliente antes de pedir credenciales.",
-        "Solicita password una sola vez via SecureString.",
-        "Ejecuta bootstrap_template.py con los 4 CSVs.",
-        "Password no se loguea ni imprime en ningun momento.",
-        "Muestra resumen PASS/FAIL al finalizar.",
+        "Verifica 4 CSVs presentes en source/ antes de pedir credenciales.",
+        "Verifica /api/health antes de autenticar.",
+        "Busca la base por nombre y muestra disponibles si no la encuentra.",
+        "Aplica tablas, campos, relaciones y remappings con contadores WARN/ERROR.",
+        "Password no se loguea ni imprime.",
+        "RESULTADO FINAL PASS si cero errores, FAIL con conteo si hay errores.",
         "Modo -DryRun muestra plan sin ejecutar ni pedir credenciales.",
-        "Probado en modo -DryRun antes de marcar como done."
+        "DryRun probado en server-erp-fore antes de marcar done."
       ]
     },
     {

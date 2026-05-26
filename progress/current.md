@@ -598,17 +598,105 @@ apuntando al Metabase del cliente nuevo.
 | Todos los params marcados como solicitara | PASS |
 | No pide credenciales en DryRun | PASS |
 
+### Bloqueo — java export requiere Enterprise
+
+**Fecha:** 2026-05-26
+
+Error al ejecutar export_template.ps1 en server-erp-prue:
+`The 'v2-dump!' command is only available in Metabase Enterprise Edition.`
+
+Metabase v0.59.6.3 es la edicion open source (v0.x). El comando `java export/import` es exclusivo de v1.x (Enterprise/Pro, pago).
+
+**Resolucion:** cambio de enfoque a Opcion B revisada — PowerShell local en VM cliente.
+Scripts export_template.ps1 e import_template_local.ps1 quedan en el repo con nota de restriccion.
+
+### Script de reemplazo: apply_template_local.ps1
+
+Nuevo script PowerShell que:
+- Corre en la VM cliente contra localhost:3000
+- Lee los 4 CSVs del repo clonado
+- Llama a la API de Metabase via Invoke-RestMethod
+- No requiere Python ni conectividad TCP entre VMs
+- Compatible con Metabase OSS v0.x
+
 ### Pendiente
 
-- Ejecucion real en proxima instalacion de cliente nuevo
+- DryRun de apply_template_local.ps1 en server-erp-fore
+- Ejecucion real en server-erp-fore para cerrar Fase 11
+- git clone de metabase-template en server-erp-fore (prerequisito)
+
+---
+
+---
+
+## META-013 - Redefinicion (flujo nativo export/import via GitHub)
+
+**Fecha:** 2026-05-26
+
+Flujo correcto confirmado por el usuario:
+- server-erp-prue: export_template.ps1 -> java export -> git push
+- VM cliente: git pull -> import_template_local.ps1 -> java import local
+
+Scripts creados: export_template.ps1, import_template_local.ps1
+apply_template.ps1 queda como herramienta alternativa (API remota, no Fase 11).
+
+### Evidencia — META-013 export_template DryRun · server-erp-prue · 2026-05-26
+
+**Script:** `export_template.ps1 -DryRun`
+
+| Check | Estado |
+|---|---|
+| Script ejecuta sin errores | PASS |
+| Rutas jar, envfile y export correctas | PASS |
+| Plan de 5 pasos mostrado correctamente | PASS |
+| Proximos pasos git mostrados | PASS |
+| No detiene ni exporta en DryRun | PASS |
+
+### Pendiente
+
+- Ejecucion real de export_template.ps1 en server-erp-prue (genera export/)
+- git push del export/ al repo
+- DryRun de import_template_local.ps1 en server-erp-fore
+- Ejecucion real de import_template_local.ps1 en server-erp-fore
+
+---
+
+---
+
+### Evidencia — META-014 Ejecucion real · server-erp-fore · 2026-05-26
+
+**Script:** `install_java.ps1` (sin parametros)
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Java 21 detectado en PATH | PASS | openjdk version "21.0.11" 2026-04-21 LTS |
+| JAVA_HOME presente | PASS | C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot |
+| Sin descarga ni reinstalacion | PASS | Idempotencia correcta |
+
+**RESULTADO FINAL: PASS (ya instalado)**
+
+### Evidencia — META-014 VM limpia · server-erp-carp · 2026-05-26
+
+**Script:** `install_java.ps1` (sin parametros)
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Java no encontrado en PATH | INFO | Flujo de instalacion iniciado |
+| API Adoptium consultada | PASS | OpenJDK21U-jdk_x64_windows_hotspot_21.0.11_10.msi |
+| Descarga MSI | PASS | 171 MB |
+| Instalacion silenciosa | PASS | msiexec exit 0 |
+| java -version | PASS | openjdk version "21.0.11" 2026-04-21 LTS |
+| JAVA_HOME | PASS | C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot\ |
+| MSI eliminado | PASS | C:\Temp limpio |
+
+**RESULTADO FINAL: PASS**
 
 ---
 
 ## Proximo paso
 
-META-013 creada y script `apply_template.ps1` versionado en el harness.
-
-**Inmediato:** ejecutar DryRun desde server-erp-prue para validar el script antes de la proxima instalacion real.
+META-014 validado en server-erp-fore (deteccion idempotente PASS).
+Siguiente: install_postgres.ps1 (META-015).
 
 Etapa 2 cerrada:
 - META-009: install_metabase_service.ps1 - DryRun PASS
