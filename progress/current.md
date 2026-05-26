@@ -431,6 +431,52 @@ Fases completadas: 0-10, 12-13. Fase 11 bloqueada — repo metabase-template no 
 
 **Fix aplicado:** em dash en linea 128 reemplazado por ` - ` (encoding CP1252).
 
+### Evidencia — META-009 DryRun · server-erp-fore · 2026-05-26
+
+**Script:** `install_metabase_service.ps1 -DryRun`
+
+| Check | Estado |
+|---|---|
+| Script ejecuta sin errores | PASS |
+| Carpetas mostradas como DRYRUN | PASS |
+| metabase-env.ps1 generado con REDACTED | PASS |
+| start-metabase.ps1 mostrado como DRYRUN | PASS |
+| Servicio NSSM mostrado como DRYRUN | PASS |
+| Ningun archivo escrito ni servicio instalado | PASS |
+
+---
+
+### Evidencia — META-008 DryRun · server-erp-fore · 2026-05-26
+
+**Script:** `connect_metabase_sqlserver.ps1 -DryRun`
+
+| Check | Estado |
+|---|---|
+| Script ejecuta sin errores | PASS |
+| Solicita host, puerto, DbName, usuario interactivamente | PASS |
+| Defaults visibles en brackets | PASS |
+| DRYRUN muestra conexion que se crearia | PASS |
+| No realiza login ni crea conexion en Metabase | PASS |
+
+---
+
+### Evidencia — META-010 DryRun · server-erp-fore · 2026-05-26
+
+**Script:** `update_vm_scripts.ps1 -DestPath C:\metabase\scripts -DryRun`
+**VM:** server-erp-fore · **Origen:** `C:\Users\administrador\Desktop\scripts`
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Script ejecuta sin errores | PASS | |
+| Carpeta destino detectada como nueva | PASS | `C:\metabase\scripts` no existe aun |
+| Scripts encontrados en origen | PASS | 14 archivos .ps1 |
+| Todos marcados como DRYRUN [NUEVO] | PASS | Primera vez en esta VM |
+| Ningun archivo copiado en -DryRun | PASS | |
+
+**Scripts detectados:** connect_metabase_sqlserver.ps1, fix_java_env.ps1, generate_metabase_config.ps1, install_metabase_service.ps1, new_client_progress.ps1, update_vm_scripts.ps1, validate_metabase_api.ps1, validate_metabase_databases.ps1, validate_metabase_db_env.ps1, validate_metabase_env.ps1, validate_metabase_login.ps1, validate_metabase_query.ps1, validate_metabase_service.ps1, validate_vm_prerequisites.ps1
+
+---
+
 ## Proximo paso
 
-Revisor valida evidencia. Luego: Fases 11-13.
+META-010: ejecutar `update_vm_scripts.ps1` sin `-DryRun` en server-erp-fore para copiar los 14 scripts a `C:\metabase\scripts\`.

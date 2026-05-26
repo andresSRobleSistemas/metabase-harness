@@ -112,6 +112,22 @@
       ]
     },
     {
+      "id": "META-010",
+      "title": "Sincronizar scripts a VM",
+      "status": "done",
+      "etapa": "Etapa 2",
+      "description": "Script update_vm_scripts.ps1 que copia los scripts .ps1 desde una ruta origen (escritorio, share de red) a C:\\metabase\\scripts\\ en la VM. Detecta archivos nuevos y desactualizados.",
+      "script": "scripts/update_vm_scripts.ps1",
+      "acceptance_criteria": [
+        "Acepta -SourcePath y -DestPath como parametros.",
+        "Crea la carpeta destino si no existe.",
+        "Detecta archivos NUEVO, ACTUALIZAR y OK por fecha de modificacion.",
+        "Modo -DryRun muestra plan sin copiar.",
+        "Resumen final con contadores.",
+        "Probado en modo -DryRun antes de marcar como done."
+      ]
+    },
+    {
       "id": "META-007",
       "title": "Generador asistido de configuración Metabase",
       "status": "done",
