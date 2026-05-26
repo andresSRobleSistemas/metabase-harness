@@ -63,6 +63,23 @@
       ]
     },
     {
+      "id": "META-009",
+      "title": "Instalacion automatizada del servicio Metabase",
+      "status": "done",
+      "etapa": "Etapa 2",
+      "description": "Script install_metabase_service.ps1 que automatiza Fases 1+3+4+5: crea carpetas, metabase-env.ps1, start-metabase.ps1 e instala el servicio NSSM completo.",
+      "script": "scripts/install_metabase_service.ps1",
+      "acceptance_criteria": [
+        "Crea estructura de carpetas si no existen.",
+        "Genera metabase-env.ps1 con los parametros del cliente.",
+        "Genera start-metabase.ps1 identico al validado.",
+        "Instala servicio NSSM con todos los parametros validados.",
+        "Modo -DryRun muestra plan sin escribir ni instalar.",
+        "Protege contra sobreescribir servicio existente.",
+        "Probado en -DryRun en server-erp-fore."
+      ]
+    },
+    {
       "id": "META-008",
       "title": "Automatizar alta de base de reportes SQL Server en Metabase",
       "status": "future",
