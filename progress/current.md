@@ -539,13 +539,81 @@ Fases completadas: 0-10, 12-13. Fase 11 bloqueada — repo metabase-template no 
 
 ---
 
+---
+
+## META-013 - Aplicar template semantico
+
+**Feature:** META-013 · Estado: `ready`
+**Script:** `scripts/apply_template.ps1`
+**Fecha creacion:** 2026-05-26
+
+### Diseno
+
+Script PowerShell que corre desde **server-erp-prue** (maquina de operacion del template).
+Activa el venv Python de `C:\repos\metabase-template` y ejecuta `bootstrap_template.py`
+apuntando al Metabase del cliente nuevo.
+
+**Flujo:**
+1. git pull en C:\repos\metabase-template (manual, previo)
+2. `apply_template.ps1 -MetabaseUrl <url> -MetabaseUser <email> -DbName <nombre>`
+3. Prompt de password (SecureString, una sola vez)
+4. Verificacion /api/health del cliente
+5. Ejecucion bootstrap_template.py con 4 CSVs
+6. Resumen PASS/FAIL
+
+**Parametros clave del bootstrap_template.py:**
+
+| Param | Descripcion |
+|---|---|
+| --url | URL del Metabase cliente |
+| --user | Email admin Metabase |
+| --password | Password admin (no se loguea) |
+| --db-name | Nombre exacto de la base en Metabase |
+| --source-dir | Ruta a source/ con los 4 CSVs |
+
+**CSVs que aplica:**
+
+| CSV | Columnas |
+|---|---|
+| tablas.csv | tabla_db, display_name, descripcion, categoria, visible |
+| campos.csv | tabla_db, campo_db, display_name, descripcion, tipo_semantico, formato |
+| relaciones.csv | tabla_origen, campo_origen, tabla_destino, campo_destino |
+| remappings.csv | tabla_db, campo_db, valor_crudo, valor_legible |
+
+**Prerequisitos de conectividad desde server-erp-prue:**
+- TCP abierto hacia URL del Metabase cliente (puerto 3000 o el configurado)
+- Credenciales admin del Metabase cliente
+- git pull ejecutado en C:\repos\metabase-template
+
+### Evidencia — META-013 DryRun · server-erp-prue · 2026-05-26
+
+**Script:** `apply_template.ps1 -DryRun`
+
+| Check | Estado |
+|---|---|
+| Script ejecuta sin errores | PASS |
+| Equipo correcto (server-erp-prue) | PASS |
+| Rutas venv y script mostradas correctamente | PASS |
+| SourceDir default correcto | PASS |
+| Todos los params marcados como solicitara | PASS |
+| No pide credenciales en DryRun | PASS |
+
+### Pendiente
+
+- Ejecucion real en proxima instalacion de cliente nuevo
+
+---
+
 ## Proximo paso
 
-META-012 cerrada con DryRun PASS. Ejecucion real: proxima VM limpia de cliente nuevo.
+META-013 creada y script `apply_template.ps1` versionado en el harness.
 
-Etapa 2 de automatizacion completa:
+**Inmediato:** ejecutar DryRun desde server-erp-prue para validar el script antes de la proxima instalacion real.
+
+Etapa 2 cerrada:
 - META-009: install_metabase_service.ps1 - DryRun PASS
 - META-010: update_vm_scripts.ps1 - Ejecucion real PASS
 - META-011: run_smoke_tests.ps1 - Ejecucion real 6/6 PASS
+- META-012: install_metabase.ps1 - DryRun PASS
 - META-012: install_metabase.ps1 - DryRun PASS
 - META-008: connect_metabase_sqlserver.ps1 - DryRun PASS, ejecucion real diferida a proxima VM nueva

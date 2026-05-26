@@ -161,6 +161,32 @@
       ]
     },
     {
+      "id": "META-013",
+      "title": "Aplicar template semantico a cliente nuevo",
+      "status": "ready",
+      "etapa": "Etapa 3",
+      "description": "Script apply_template.ps1 que corre desde server-erp-prue, activa el venv Python y ejecuta bootstrap_template.py apuntando al Metabase del cliente nuevo. Requiere git pull previo en C:\\repos\\metabase-template.",
+      "script": "scripts/apply_template.ps1",
+      "prerequisitos": [
+        "server-erp-prue tiene C:\\repos\\metabase-template clonado y actualizado (git pull)",
+        "venv activo con requirements instalados",
+        "Conectividad TCP desde server-erp-prue hacia URL del Metabase cliente",
+        "Credenciales admin del Metabase cliente",
+        "Nombre exacto de la base de datos en Metabase (--db-name)"
+      ],
+      "acceptance_criteria": [
+        "Verifica Python venv disponible en C:\\repos\\metabase-template\\.venv",
+        "Verifica bootstrap_template.py y source/ accesibles.",
+        "Verifica /api/health del Metabase cliente antes de pedir credenciales.",
+        "Solicita password una sola vez via SecureString.",
+        "Ejecuta bootstrap_template.py con los 4 CSVs.",
+        "Password no se loguea ni imprime en ningun momento.",
+        "Muestra resumen PASS/FAIL al finalizar.",
+        "Modo -DryRun muestra plan sin ejecutar ni pedir credenciales.",
+        "Probado en modo -DryRun antes de marcar como done."
+      ]
+    },
+    {
       "id": "META-007",
       "title": "Generador asistido de configuración Metabase",
       "status": "done",
