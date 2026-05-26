@@ -12,10 +12,10 @@
 
 Ejecutar primero. Un FAIL bloquea toda la instalación.
 
-Reemplazar `<SQL_HOST>` con el hostname o IP del SQL Server del cliente:
+Reemplazar `<SQL_HOST>` con el hostname o IP del SQL Server del cliente y `<SQL_PORT>` con el puerto (default: 1433 — varía por cliente):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\validate_vm_prerequisites.ps1 -SqlHost "<SQL_HOST>"
+powershell -ExecutionPolicy Bypass -File .\validate_vm_prerequisites.ps1 -SqlHost "<SQL_HOST>" -SqlPort <SQL_PORT>
 ```
 
 | # | Verificación | Estado | Resultado aceptable |

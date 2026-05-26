@@ -97,7 +97,7 @@
     {
       "id": "META-007",
       "title": "Generador asistido de configuración Metabase",
-      "status": "pending",
+      "status": "done",
       "description": "Script PowerShell interactivo que genera metabase-env.ps1 para un cliente nuevo. Herramienta de Etapa 2 — no usar en instalaciones en curso.",
       "acceptance_criteria": [
         "El script solicita interactivamente todos los parámetros necesarios.",

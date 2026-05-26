@@ -228,6 +228,20 @@ Ninguno.
 | `scripts/validate_metabase_env.ps1` | Nueva sección [2] con detección de servicio postgresql*, puerto 5432 y psql.exe. Secciones renumeradas [3]-[6]. Em dashes reemplazados por guiones ASCII (fix encoding CP1252 en Windows). |
 | `docs/checklist-instalacion-limpia.md` | Fase 0.4 actualizada: reemplaza `psql --version` por referencia a sección [2] del script con tabla de interpretación. |
 
+### Evidencia — Fase 0-A · server-erp-fore · 2026-05-26
+
+**Script:** `validate_vm_prerequisites.ps1 -SqlHost "sql.internal.roble" -SqlPort 1440`
+
+| Check | Estado | Detalle |
+|---|---|---|
+| A.1 Permisos admin | PASS | Sesion con permisos de administrador local |
+| A.2 Windows Server | PASS | Windows Server 2019 Datacenter (build 17763) |
+| A.3 RAM libre | PASS | 5.7 GB libres |
+| A.4 Disco C: libre | PASS | 144.7 GB libres |
+| A.5 SQL Server | PASS | sql.internal.roble:1440 accesible |
+| A.6 Puerto 3000 | INFO | Confirmacion manual requerida |
+| **RESULTADO** | **PASS** | |
+
 ### Evidencia — server-erp-fore · 2026-05-14 — Fase 0 del checklist
 
 **VM:** server-erp-fore · **Estado:** VM limpia
@@ -402,6 +416,20 @@ Fases completadas: 0-10, 12-13. Fase 11 bloqueada — repo metabase-template no 
 - [x] Fase 13: backup inicial — completado 2026-05-15.
 - [x] Actualizar ficha-parametrizacion-cliente.md con estado "Activo".
 - [x] Commit final con evidencia completa.
+
+### Evidencia — META-007 · server-erp-fore · 2026-05-26
+
+**Script:** `generate_metabase_config.ps1 -DryRun`
+
+| Check | Estado |
+|---|---|
+| Script ejecuta sin errores | PASS |
+| Defaults aplicados (puerto, host, DB, usuario) | PASS |
+| MB_DB_PASS mostrada como `<REDACTED>` | PASS |
+| Ningun archivo escrito en -DryRun | PASS |
+| Contenido generado correcto | PASS |
+
+**Fix aplicado:** em dash en linea 128 reemplazado por ` - ` (encoding CP1252).
 
 ## Proximo paso
 
