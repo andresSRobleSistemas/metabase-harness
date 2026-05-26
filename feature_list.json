@@ -82,9 +82,9 @@
     {
       "id": "META-008",
       "title": "Automatizar alta de base de reportes SQL Server en Metabase",
-      "status": "future",
+      "status": "ready",
       "etapa": "Etapa 2",
-      "description": "Script y skill para crear la conexion a SQL Server en Metabase via API, sin intervención manual en el wizard. Solo implementar despues de validar el flujo manualmente.",
+      "description": "Script connect_metabase_sqlserver.ps1 listo y DryRun validado. Flujo manual validado en server-erp-fore (Fase 10). Ejecucion real diferida a proxima instalacion de cliente nuevo.",
       "script_sugerido": "scripts/connect_metabase_sqlserver.ps1",
       "skill_sugerida": "metabase-datasource-connection-skill",
       "inputs": [

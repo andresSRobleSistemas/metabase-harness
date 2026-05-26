@@ -548,3 +548,4 @@ Etapa 2 de automatizacion completa:
 - META-010: update_vm_scripts.ps1 - Ejecucion real PASS
 - META-011: run_smoke_tests.ps1 - Ejecucion real 6/6 PASS
 - META-012: install_metabase.ps1 - DryRun PASS
+- META-008: connect_metabase_sqlserver.ps1 - DryRun PASS, ejecucion real diferida a proxima VM nueva
