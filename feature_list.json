@@ -112,6 +112,23 @@
       ]
     },
     {
+      "id": "META-012",
+      "title": "Orquestador de instalacion Metabase",
+      "status": "done",
+      "etapa": "Etapa 2",
+      "description": "Script install_metabase.ps1 que secuencia Fase 0 (prereqs) + Fases 1-5 (servicio) + Fase 6 (arranque + health). Aborta si cualquier fase falla. Deja como manuales el wizard, SQL Server y smoke tests.",
+      "script": "scripts/install_metabase.ps1",
+      "acceptance_criteria": [
+        "Fase 0: llama a validate_vm_prerequisites.ps1 y aborta si falla.",
+        "Fases 1-5: llama a install_metabase_service.ps1 con todos los params no-secretos.",
+        "Fase 6: inicia el servicio y hace polling de /api/health hasta 2 minutos.",
+        "Aborta con exit 1 si cualquier fase falla.",
+        "Modo -DryRun muestra el plan sin ejecutar ni pedir credenciales.",
+        "Indica proximos pasos manuales al finalizar.",
+        "Probado en modo -DryRun antes de marcar como done."
+      ]
+    },
+    {
       "id": "META-011",
       "title": "Smoke tests consolidados post-instalacion",
       "status": "done",

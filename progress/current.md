@@ -525,6 +525,26 @@ Fases completadas: 0-10, 12-13. Fase 11 bloqueada — repo metabase-template no 
 
 ---
 
+### Evidencia — META-012 DryRun · server-erp-fore · 2026-05-26
+
+**Script:** `install_metabase.ps1 -DryRun`
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Script ejecuta sin errores | PASS | |
+| Fases 0, 1-5, 6 listadas correctamente | PASS | |
+| Defaults correctos (SqlHost, puertos, DB) | PASS | sql.internal.roble:1433 / postgres:5432 |
+| ClientName y SiteUrl marcados como solicitara | PASS | Esperado — son por cliente |
+| No ejecuta ni pide credenciales en DryRun | PASS | |
+
+---
+
 ## Proximo paso
 
-META-011 cerrada. Siguiente: orquestador `install_metabase.ps1` (META-012 / opcion C del plan).
+META-012 cerrada con DryRun PASS. Ejecucion real: proxima VM limpia de cliente nuevo.
+
+Etapa 2 de automatizacion completa:
+- META-009: install_metabase_service.ps1 - DryRun PASS
+- META-010: update_vm_scripts.ps1 - Ejecucion real PASS
+- META-011: run_smoke_tests.ps1 - Ejecucion real 6/6 PASS
+- META-012: install_metabase.ps1 - DryRun PASS
