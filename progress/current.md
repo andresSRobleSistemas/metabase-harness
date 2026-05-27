@@ -693,10 +693,46 @@ apply_template.ps1 queda como herramienta alternativa (API remota, no Fase 11).
 
 ---
 
+---
+
+### Evidencia — META-015 DryRun · server-erp-carp · 2026-05-27
+
+**Script:** `install_postgres.ps1 -DryRun`
+
+| Check | Estado |
+|---|---|
+| PostgreSQL no detectado | INFO |
+| Plan de 10 pasos mostrado | PASS |
+| URL correcta visible | PASS |
+| No descarga ni instala en DryRun | PASS |
+
+### Evidencia — META-015 Ejecucion real · server-erp-carp · 2026-05-27
+
+**Script:** `install_postgres.ps1` (defaults: port 5432, BD metabase_internal, user metabase_app)
+
+| Check | Estado | Detalle |
+|---|---|---|
+| URL verificada | PASS | https://get.enterprisedb.com/postgresql/postgresql-18.2-1-windows-x64.exe |
+| Descarga | PASS | 354 MB |
+| Instalacion silenciosa | PASS | msiexec exit 0 |
+| Servicio postgresql-x64-18 | PASS | Running en intento 1 |
+| psql.exe detectado | PASS | C:\Program Files\PostgreSQL\18\pgAdmin 4\runtime\psql.exe |
+| BD metabase_internal | PASS | Creada |
+| Usuario metabase_app | PASS | Creado |
+| Permisos GRANT ALL | PASS | Otorgados |
+| Conexion metabase_app | PASS | Exitosa |
+| Instalador eliminado | PASS | C:\Temp limpio |
+
+**RESULTADO FINAL: PASS**
+
+Nota: psql.exe detectado desde la ruta de pgAdmin (funcional). La ruta canonica es C:\Program Files\PostgreSQL\18\bin\psql.exe.
+
+---
+
 ## Proximo paso
 
-META-014 validado en server-erp-fore (deteccion idempotente PASS).
-Siguiente: install_postgres.ps1 (META-015).
+META-014 y META-015 cerradas. Java 21 y PostgreSQL 18 automatizados.
+Siguiente: integrar install_java.ps1 + install_postgres.ps1 en install_metabase.ps1 como Fase 0 extendida.
 
 Etapa 2 cerrada:
 - META-009: install_metabase_service.ps1 - DryRun PASS

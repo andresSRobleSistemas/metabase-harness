@@ -161,6 +161,28 @@
       ]
     },
     {
+      "id": "META-015",
+      "title": "Instalar PostgreSQL 18 automatizado",
+      "status": "done",
+      "etapa": "Etapa 3",
+      "description": "Script install_postgres.ps1 que verifica si PostgreSQL ya esta instalado, lo instala silenciosamente si no lo esta, y crea la BD metabase_internal y el usuario metabase_app.",
+      "script": "scripts/install_postgres.ps1",
+      "acceptance_criteria": [
+        "Si postgresql* ya existe como servicio: informa y sale con PASS sin reinstalar.",
+        "Verifica la URL del instalador antes de descargar (HEAD request).",
+        "Descarga el instalador EDB via WebClient.",
+        "Instala silenciosamente con --mode unattended.",
+        "Espera hasta 60 segundos a que el servicio postgresql-x64-18 arranque.",
+        "Crea BD metabase_internal si no existe.",
+        "Crea usuario metabase_app si no existe.",
+        "Otorga GRANT ALL PRIVILEGES.",
+        "Verifica conexion del usuario metabase_app a la BD.",
+        "Passwords no se loguean ni imprimen.",
+        "Modo -DryRun muestra plan sin descargar ni instalar.",
+        "Probado en modo -DryRun antes de marcar como done."
+      ]
+    },
+    {
       "id": "META-014",
       "title": "Instalar Java 21 (Temurin) automatizado",
       "status": "done",
