@@ -59,6 +59,13 @@ Write-Host ""
 if ($DryRun) {
     Write-Host "MODO DRYRUN: no se ejecuta ninguna fase."
     Write-Host ""
+    Write-Host "--- PRE-VUELO ---"
+    Write-Host "  Carpetas C:\metabase\* : se crean si no existen"
+    $jarPath  = "C:\metabase\app\metabase.jar"
+    $nssmPath = "C:\metabase\nssm\nssm.exe"
+    Write-Host "  $jarPath  : $(if (Test-Path $jarPath) { 'presente' } else { 'FALTA - copiar desde server-erp-prue' })"
+    Write-Host "  $nssmPath : $(if (Test-Path $nssmPath) { 'presente' } else { 'FALTA - copiar desde server-erp-prue' })"
+    Write-Host ""
     Write-Host "--- PLAN DE EJECUCION ---"
     Write-Host "  Fases 1-3 se auto-detectan: si ya estan instaladas se omiten."
     Write-Host ""
@@ -85,6 +92,49 @@ if ($DryRun) {
     Write-Host "======================================="
     exit 0
 }
+
+# --- Pre-vuelo: carpetas y binarios ---
+Write-Host "======================================="
+Write-Host " PRE-VUELO"
+Write-Host "======================================="
+
+$carpetas = @("C:\metabase\app","C:\metabase\backup","C:\metabase\config","C:\metabase\logs","C:\metabase\nssm","C:\metabase\scripts")
+foreach ($carpeta in $carpetas) {
+    if (-not (Test-Path $carpeta)) {
+        New-Item -ItemType Directory -Path $carpeta -Force | Out-Null
+        Write-Host "  INFO: Carpeta creada - $carpeta"
+    }
+}
+Write-Host "  PASS: Estructura de carpetas C:\metabase\ lista."
+
+$jarPath  = "C:\metabase\app\metabase.jar"
+$nssmPath = "C:\metabase\nssm\nssm.exe"
+$binFail  = $false
+
+if (Test-Path $jarPath) {
+    $jarSize = [math]::Round((Get-Item $jarPath).Length / 1MB)
+    Write-Host "  PASS: metabase.jar presente ($jarSize MB)"
+} else {
+    Write-Host "FAIL: metabase.jar no encontrado en $jarPath"
+    Write-Host "  Copiar desde server-erp-prue: C:\metabase\app\metabase.jar"
+    $binFail = $true
+}
+
+if (Test-Path $nssmPath) {
+    Write-Host "  PASS: nssm.exe presente"
+} else {
+    Write-Host "FAIL: nssm.exe no encontrado en $nssmPath"
+    Write-Host "  Copiar desde server-erp-prue: C:\metabase\nssm\nssm.exe"
+    $binFail = $true
+}
+
+if ($binFail) {
+    Write-Host ""
+    Write-Host "FAIL: Binarios faltantes. Copiar los archivos indicados y volver a ejecutar."
+    exit 1
+}
+
+Write-Host ""
 
 # --- Helper ---
 function Invoke-Phase {
