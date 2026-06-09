@@ -40,6 +40,7 @@ $mbVersion     = $cfg.cliente.mb_version
 $pgPuerto      = $cfg.postgres.puerto
 $pgBase        = $cfg.postgres.base
 $pgUser        = $cfg.postgres.usuario
+$sqlSchema     = $cfg.sql_server.schema
 
 Write-Host "======================================="
 Write-Host " BOOTSTRAP METABASE"
@@ -68,14 +69,16 @@ if ($DryRun) {
     if ($SkipMetabase) { Write-Host "  [FASE 3] Metabase          (OMITIDA -SkipMetabase)" }
     else               { Write-Host "  [FASE 3] install_metabase.ps1  (se instala si servicio Metabase no esta activo)" }
     Write-Host "  [FASE 4] setup_metabase_wizard.ps1     -BaseUrl $mbUrl -Email $mbEmail -SiteName '$mbSiteName'"
-    Write-Host "  [FASE 5] connect_metabase_sqlserver.ps1 -BaseUrl $mbUrl -MbUser $mbEmail -DbHost $sqlHost -DbPort $sqlPuerto -DbName $sqlBase -DbUser $sqlUser -ConnName '$mbConnName'"
-    Write-Host "  [FASE 6] run_smoke_tests.ps1            -BaseUrl $mbUrl -DatabaseId 2"
+    Write-Host "  [FASE 5] setup_sqlserver_user.ps1      -SqlHost $sqlHost -SqlPort $sqlPuerto -DbName $sqlBase -Schema $sqlSchema -UserName $sqlUser"
+    Write-Host "  [FASE 6] connect_metabase_sqlserver.ps1 -BaseUrl $mbUrl -MbUser $mbEmail -DbHost $sqlHost -DbPort $sqlPuerto -DbName $sqlBase -DbUser $sqlUser -ConnName '$mbConnName'"
+    Write-Host "  [FASE 7] run_smoke_tests.ps1            -BaseUrl $mbUrl -DatabaseId 2"
     Write-Host ""
     Write-Host "  Passwords que se pediran interactivamente:"
     Write-Host "  - postgres superusuario          (Fase 2, si no esta instalado)"
     Write-Host "  - $pgUser (BD interna)           (Fases 2 y 3, si no estan instalados)"
-    Write-Host "  - Admin Metabase                 (Fases 4 y 5)"
-    Write-Host "  - $sqlUser SQL Server            (Fase 5)"
+    Write-Host "  - Admin Metabase                 (Fases 4 y 6)"
+    Write-Host "  - sa sysadmin SQL Server         (Fase 5)"
+    Write-Host "  - $sqlUser SQL Server            (Fases 5 y 6)"
     Write-Host ""
     Write-Host "======================================="
     Write-Host " RESULTADO FINAL: DRYRUN completado"
@@ -189,8 +192,17 @@ Invoke-Phase "FASE 4 - WIZARD INICIAL" "$ScriptsPath\setup_metabase_wizard.ps1" 
     "-SiteName",   "$mbSiteName"
 )
 
-# --- FASE 5 - SQL Server ---
-Invoke-Phase "FASE 5 - CONEXION SQL SERVER" "$ScriptsPath\connect_metabase_sqlserver.ps1" @(
+# --- FASE 5 - Usuario SQL Server ---
+Invoke-Phase "FASE 5 - USUARIO SQL SERVER" "$ScriptsPath\setup_sqlserver_user.ps1" @(
+    "-SqlHost",  "$sqlHost",
+    "-SqlPort",  "$sqlPuerto",
+    "-DbName",   "$sqlBase",
+    "-Schema",   "$sqlSchema",
+    "-UserName", "$sqlUser"
+)
+
+# --- FASE 6 - Conexion SQL Server en Metabase ---
+Invoke-Phase "FASE 6 - CONEXION SQL SERVER" "$ScriptsPath\connect_metabase_sqlserver.ps1" @(
     "-BaseUrl",  "$mbUrl",
     "-MbUser",   "$mbEmail",
     "-DbHost",   "$sqlHost",
@@ -200,8 +212,8 @@ Invoke-Phase "FASE 5 - CONEXION SQL SERVER" "$ScriptsPath\connect_metabase_sqlse
     "-ConnName", "$mbConnName"
 )
 
-# --- FASE 6 - Smoke tests ---
-Invoke-Phase "FASE 6 - SMOKE TESTS" "$ScriptsPath\run_smoke_tests.ps1" @(
+# --- FASE 7 - Smoke tests ---
+Invoke-Phase "FASE 7 - SMOKE TESTS" "$ScriptsPath\run_smoke_tests.ps1" @(
     "-BaseUrl",    "$mbUrl",
     "-DatabaseId", "2"
 )
