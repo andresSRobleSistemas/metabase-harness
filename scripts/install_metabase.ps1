@@ -1,15 +1,16 @@
 param(
-    [string]$ClientName  = "",
-    [string]$SiteUrl     = "",
-    [string]$JettyPort   = "3000",
-    [string]$DbHost      = "localhost",
-    [string]$DbPort      = "5432",
-    [string]$DbName      = "metabase_internal",
-    [string]$DbUser      = "metabase_app",
-    [string]$JavaOpts    = "-Xmx768m -Xms256m",
-    [string]$SqlHost     = "sql.internal.roble",
-    [int]   $SqlPort     = 1433,
-    [string]$ScriptsPath = "C:\metabase\scripts",
+    [string]$ClientName       = "",
+    [string]$SiteUrl          = "",
+    [string]$JettyPort        = "3000",
+    [string]$DbHost           = "localhost",
+    [string]$DbPort           = "5432",
+    [string]$DbName           = "metabase_internal",
+    [string]$DbUser           = "metabase_app",
+    [string]$JavaOpts         = "-Xmx768m -Xms256m",
+    [string]$SqlHost          = "sql.internal.roble",
+    [int]   $SqlPort          = 1433,
+    [string]$ScriptsPath      = "C:\metabase\scripts",
+    [string]$ExpectedVersion  = "0.59.6.3",
     [switch]$DryRun
 )
 
@@ -179,6 +180,25 @@ if (-not $healthy) {
 
 Write-Host ""
 Write-Host "FASE 6: PASS"
+
+# --- Verificacion de version ---
+if ($ExpectedVersion) {
+    Write-Host ""
+    Write-Host "  Verificando version instalada..."
+    try {
+        $props = Invoke-RestMethod -Uri "$BaseUrl/api/session/properties" -Method GET -TimeoutSec 10
+        $runningVersion = $props.version.tag
+        if ($runningVersion -eq $ExpectedVersion) {
+            Write-Host "  PASS: Version $runningVersion coincide con la esperada."
+        } else {
+            Write-Host "FAIL: Version instalada ($runningVersion) no coincide con la esperada ($ExpectedVersion)."
+            Write-Host "  Verificar que metabase.jar sea el correcto (copiar desde server-erp-prue)."
+            exit 1
+        }
+    } catch {
+        Write-Host "  WARN: No se pudo verificar la version. Metabase activo pero version no confirmada."
+    }
+}
 
 # -----------------------------------------------
 Write-Host ""
