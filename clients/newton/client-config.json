@@ -1,0 +1,35 @@
+{
+  "_version": "1.0",
+  "_tecnico": "ANDRES",
+  "_fecha": "2026-06-09",
+  "cliente": {
+    "nombre_corto": "newton",
+    "nombre_completo": "Madedera Newton",
+    "mb_version": "0.59.6.3"
+  },
+  "vm": {
+    "hostname": "vm_newton.internal.roble",
+    "admin_user": "Administrador"
+  },
+  "sql_server": {
+    "host": "sql_2.internal.roble",
+    "puerto": 1433,
+    "base_erp": "Roble0000",
+    "schema": "reportes",
+    "usuario": "INFORMES"
+  },
+  "metabase": {
+    "url": "http://vm_newton.internal.roble:3000",
+    "puerto": 3000,
+    "admin_email": "admin.roble@newton.com.ar",
+    "admin_firstname": "Admin",
+    "admin_lastname": "Roble",
+    "site_name": "Madedera Newton",
+    "connection_name": "Roble0000 - Reportes"
+  },
+  "postgres": {
+    "puerto": 5432,
+    "base": "metabase_internal",
+    "usuario": "metabase_app"
+  }
+}

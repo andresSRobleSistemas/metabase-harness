@@ -3,6 +3,7 @@ param(
     [string]$ScriptsPath = "C:\metabase\scripts",
     [switch]$SkipJava,
     [switch]$SkipPostgres,
+    [switch]$SkipMetabase,
     [switch]$DryRun
 )
 
@@ -58,18 +59,21 @@ if ($DryRun) {
     Write-Host "MODO DRYRUN: no se ejecuta ninguna fase."
     Write-Host ""
     Write-Host "--- PLAN DE EJECUCION ---"
-    if (-not $SkipJava)     { Write-Host "  [FASE 1] install_java.ps1" }
-    else                    { Write-Host "  [FASE 1] install_java.ps1         (OMITIDA -SkipJava)" }
-    if (-not $SkipPostgres) { Write-Host "  [FASE 2] install_postgres.ps1     -PgPort $pgPuerto -MetabaseDb $pgBase -MetabaseUser $pgUser" }
-    else                    { Write-Host "  [FASE 2] install_postgres.ps1     (OMITIDA -SkipPostgres)" }
-    Write-Host "  [FASE 3] install_metabase.ps1      -ClientName $clienteCorto -SiteUrl $mbUrl -SqlHost $sqlHost -SqlPort $sqlPuerto -ExpectedVersion $mbVersion"
-    Write-Host "  [FASE 4] setup_metabase_wizard.ps1 -BaseUrl $mbUrl -Email $mbEmail -SiteName '$mbSiteName'"
+    Write-Host "  Fases 1-3 se auto-detectan: si ya estan instaladas se omiten."
+    Write-Host ""
+    if ($SkipJava)     { Write-Host "  [FASE 1] Java              (OMITIDA -SkipJava)" }
+    else               { Write-Host "  [FASE 1] install_java.ps1  (se instala si Java 21 no esta en PATH)" }
+    if ($SkipPostgres) { Write-Host "  [FASE 2] PostgreSQL        (OMITIDA -SkipPostgres)" }
+    else               { Write-Host "  [FASE 2] install_postgres.ps1  (se instala si postgresql-x64-18 no esta Running)" }
+    if ($SkipMetabase) { Write-Host "  [FASE 3] Metabase          (OMITIDA -SkipMetabase)" }
+    else               { Write-Host "  [FASE 3] install_metabase.ps1  (se instala si servicio Metabase no esta activo)" }
+    Write-Host "  [FASE 4] setup_metabase_wizard.ps1     -BaseUrl $mbUrl -Email $mbEmail -SiteName '$mbSiteName'"
     Write-Host "  [FASE 5] connect_metabase_sqlserver.ps1 -BaseUrl $mbUrl -MbUser $mbEmail -DbHost $sqlHost -DbPort $sqlPuerto -DbName $sqlBase -DbUser $sqlUser -ConnName '$mbConnName'"
-    Write-Host "  [FASE 6] run_smoke_tests.ps1       -BaseUrl $mbUrl -DatabaseId 2"
+    Write-Host "  [FASE 6] run_smoke_tests.ps1            -BaseUrl $mbUrl -DatabaseId 2"
     Write-Host ""
     Write-Host "  Passwords que se pediran interactivamente:"
-    Write-Host "  - postgres superusuario          (Fase 2)"
-    Write-Host "  - $pgUser (BD interna)           (Fases 2 y 3)"
+    Write-Host "  - postgres superusuario          (Fase 2, si no esta instalado)"
+    Write-Host "  - $pgUser (BD interna)           (Fases 2 y 3, si no estan instalados)"
     Write-Host "  - Admin Metabase                 (Fases 4 y 5)"
     Write-Host "  - $sqlUser SQL Server            (Fase 5)"
     Write-Host ""
@@ -100,36 +104,81 @@ function Invoke-Phase {
 }
 
 # --- FASE 1 - Java ---
-if (-not $SkipJava) {
-    Invoke-Phase "FASE 1 - JAVA 21" "$ScriptsPath\install_java.ps1" @()
-} else {
+if ($SkipJava) {
     Write-Host "[FASE 1] Java: omitida (-SkipJava)"
+} else {
+    $javaOk = $false
+    try { $javaOk = ((& java -version 2>&1 | Out-String) -match "21\.") } catch {}
+    if ($javaOk) {
+        Write-Host "[FASE 1] Java 21: ya instalado - SKIP"
+    } else {
+        Invoke-Phase "FASE 1 - JAVA 21" "$ScriptsPath\install_java.ps1" @()
+    }
 }
 
 # --- FASE 2 - PostgreSQL ---
-if (-not $SkipPostgres) {
-    Invoke-Phase "FASE 2 - POSTGRESQL 18" "$ScriptsPath\install_postgres.ps1" @(
-        "-PgPort",       "$pgPuerto",
-        "-MetabaseDb",   "$pgBase",
-        "-MetabaseUser", "$pgUser"
-    )
-} else {
+if ($SkipPostgres) {
     Write-Host "[FASE 2] PostgreSQL: omitida (-SkipPostgres)"
+} else {
+    $pgService = Get-Service "postgresql-x64-18" -ErrorAction SilentlyContinue
+    if ($pgService -and $pgService.Status -eq "Running") {
+        Write-Host "[FASE 2] PostgreSQL: ya instalado y activo - SKIP"
+    } else {
+        Invoke-Phase "FASE 2 - POSTGRESQL 18" "$ScriptsPath\install_postgres.ps1" @(
+            "-PgPort",       "$pgPuerto",
+            "-MetabaseDb",   "$pgBase",
+            "-MetabaseUser", "$pgUser"
+        )
+    }
 }
 
-# --- FASE 3 - Servicio Metabase ---
-Invoke-Phase "FASE 3 - SERVICIO METABASE" "$ScriptsPath\install_metabase.ps1" @(
-    "-ClientName",      "$clienteCorto",
-    "-SiteUrl",         "$mbUrl",
-    "-JettyPort",       "$mbPuerto",
-    "-SqlHost",         "$sqlHost",
-    "-SqlPort",         "$sqlPuerto",
-    "-DbPort",          "$pgPuerto",
-    "-DbName",          "$pgBase",
-    "-DbUser",          "$pgUser",
-    "-ScriptsPath",     "$ScriptsPath",
-    "-ExpectedVersion", "$mbVersion"
-)
+# --- FASE 3 - Metabase ---
+if ($SkipMetabase) {
+    Write-Host "[FASE 3] Metabase: omitida (-SkipMetabase)"
+} else {
+    $mbService = Get-Service "Metabase" -ErrorAction SilentlyContinue
+    $mbActivo  = $false
+    if ($mbService) {
+        if ($mbService.Status -ne "Running") {
+            Write-Host "[FASE 3] Metabase: servicio existe pero no esta activo - intentando iniciar..."
+            try { Start-Service "Metabase" -ErrorAction Stop; Start-Sleep -Seconds 10 } catch {}
+        }
+        try {
+            $h = Invoke-RestMethod -Uri "http://localhost:$mbPuerto/api/health" -Method GET -TimeoutSec 10
+            $mbActivo = $h.status -eq "ok"
+        } catch {}
+    }
+    if ($mbActivo) {
+        Write-Host "[FASE 3] Metabase: ya instalado y activo - SKIP"
+        try {
+            $props      = Invoke-RestMethod -Uri "http://localhost:$mbPuerto/api/session/properties" -Method GET -TimeoutSec 10
+            $vInstalled = $props.version.tag.TrimStart('v')
+            $vExpected  = $mbVersion.TrimStart('v')
+            if ($vInstalled -eq $vExpected) {
+                Write-Host "  PASS: Version $($props.version.tag) verificada."
+            } else {
+                Write-Host "FAIL: Version instalada ($($props.version.tag)) no coincide con esperada ($mbVersion)."
+                Write-Host "  Corregir metabase.jar (copiar desde server-erp-prue) antes de continuar."
+                exit 1
+            }
+        } catch {
+            Write-Host "  WARN: No se pudo verificar la version."
+        }
+    } else {
+        Invoke-Phase "FASE 3 - SERVICIO METABASE" "$ScriptsPath\install_metabase.ps1" @(
+            "-ClientName",      "$clienteCorto",
+            "-SiteUrl",         "$mbUrl",
+            "-JettyPort",       "$mbPuerto",
+            "-SqlHost",         "$sqlHost",
+            "-SqlPort",         "$sqlPuerto",
+            "-DbPort",          "$pgPuerto",
+            "-DbName",          "$pgBase",
+            "-DbUser",          "$pgUser",
+            "-ScriptsPath",     "$ScriptsPath",
+            "-ExpectedVersion", "$mbVersion"
+        )
+    }
+}
 
 # --- FASE 4 - Wizard ---
 Invoke-Phase "FASE 4 - WIZARD INICIAL" "$ScriptsPath\setup_metabase_wizard.ps1" @(
@@ -168,3 +217,6 @@ Write-Host "  Admin    : $mbEmail"
 Write-Host ""
 Write-Host "Pendiente (manual):"
 Write-Host "  META-013: apply_template_local.ps1 (template semantico)"
+Write-Host ""
+Write-Host "Abriendo Metabase en el navegador..."
+Start-Process $mbUrl

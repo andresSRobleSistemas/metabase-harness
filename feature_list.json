@@ -234,6 +234,77 @@
       ]
     },
     {
+      "id": "META-016",
+      "title": "Bootstrap de instalacion completa",
+      "status": "done",
+      "etapa": "Etapa 3",
+      "description": "Script bootstrap.ps1 que lee client-config.json y ejecuta las 6 fases de instalacion en secuencia: Java, PostgreSQL, Metabase service, wizard, SQL Server y smoke tests.",
+      "script": "scripts/bootstrap.ps1",
+      "acceptance_criteria": [
+        "Lee client-config.json y extrae todos los parametros no secretos.",
+        "Muestra resumen de cliente, VM y base antes de ejecutar.",
+        "Ejecuta Fases 1-6 en orden, abortando ante cualquier fallo.",
+        "Flags -SkipJava y -SkipPostgres para instalaciones donde ya estan presentes.",
+        "Modo -DryRun muestra plan completo con passwords marcadas como interactivas.",
+        "RESULTADO FINAL PASS muestra URL y email admin del cliente.",
+        "DryRun probado antes de marcar done."
+      ]
+    },
+    {
+      "id": "META-018",
+      "title": "Generador de config de cliente",
+      "status": "done",
+      "etapa": "Etapa 3",
+      "description": "Script generate_client_config.ps1 que genera client-config.json interactivamente. Cubre todos los campos no secretos de la ficha de instalacion. Enter acepta el default entre [corchetes].",
+      "script": "scripts/generate_client_config.ps1",
+      "acceptance_criteria": [
+        "Cubre 5 secciones: identificacion, VM, SQL Server, Metabase, PostgreSQL.",
+        "Cada campo muestra default en [corchetes]; Enter acepta, cualquier valor sobreescribe.",
+        "Genera JSON con estructura cliente/vm/sql_server/metabase/postgres.",
+        "Modo -DryRun muestra el JSON generado sin guardar.",
+        "Avisa explicitamente que passwords no se guardan en el archivo.",
+        "DryRun probado antes de marcar done."
+      ]
+    },
+    {
+      "id": "META-019",
+      "title": "Crear usuario SQL Server para Metabase",
+      "status": "pending",
+      "etapa": "Etapa 3",
+      "description": "Script setup_sqlserver_user.ps1 que crea el login INFORMES en SQL Server y le otorga SELECT en el schema reportes. Detecta si ya existe y solo crea lo que falta. Se integra al bootstrap como Fase 4.5.",
+      "script": "scripts/setup_sqlserver_user.ps1",
+      "acceptance_criteria": [
+        "Conecta a SQL Server con credenciales sysadmin.",
+        "Detecta si el login INFORMES ya existe a nivel servidor - crea solo si falta.",
+        "Detecta si el usuario INFORMES ya existe en la base - crea solo si falta.",
+        "Otorga SELECT ON SCHEMA::reportes al usuario.",
+        "Pide password para INFORMES via SecureString.",
+        "Verifica conexion con las nuevas credenciales.",
+        "Passwords no se loguean ni imprimen.",
+        "Modo -DryRun muestra plan sin ejecutar.",
+        "DryRun probado antes de marcar done."
+      ]
+    },
+    {
+      "id": "META-017",
+      "title": "Automatizar wizard inicial de Metabase",
+      "status": "done",
+      "etapa": "Etapa 3",
+      "description": "Script setup_metabase_wizard.ps1 que completa el wizard de primer arranque via POST /api/setup, eliminando la necesidad de abrir el navegador durante la instalacion.",
+      "script": "scripts/setup_metabase_wizard.ps1",
+      "acceptance_criteria": [
+        "Detecta si el wizard ya fue completado (setup-token ausente) y sale con PASS sin hacer nada.",
+        "Verifica /api/health antes de intentar el setup.",
+        "Acepta FirstName, LastName, Email, SiteName como parametros.",
+        "Password pedida una sola vez via SecureString.",
+        "Llama a POST /api/setup con el setup-token obtenido de /api/session/properties.",
+        "Verifica login con las credenciales recien creadas.",
+        "Password no se loguea ni imprime.",
+        "Modo -DryRun muestra plan sin ejecutar ni pedir credenciales.",
+        "DryRun probado antes de marcar done."
+      ]
+    },
+    {
       "id": "META-007",
       "title": "Generador asistido de configuración Metabase",
       "status": "done",

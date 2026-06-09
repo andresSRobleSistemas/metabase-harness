@@ -729,15 +729,161 @@ Nota: psql.exe detectado desde la ruta de pgAdmin (funcional). La ruta canonica 
 
 ---
 
+---
+
+## Instalacion server-erp-carp (Carpal) - 2026-06-08
+
+### Evidencia - META-012 Ejecucion real - server-erp-carp - 2026-06-08
+
+**Script:** `install_metabase.ps1 -ClientName "Carpal" -SiteUrl "http://server-erp-carp:3000" -SqlHost "sql.internal.roble" -SqlPort 1441`
+
+| Fase | Estado | Detalle |
+|---|---|---|
+| Java 21 | PASS | Ya instalado (META-014) |
+| PostgreSQL 18 | PASS | Ya instalado (META-015) |
+| FASE 0 prereqs | PASS | |
+| FASE 1-5 servicio | PASS | Servicio Metabase instalado |
+| FASE 6 arranque | FAIL inicial | permission denied for schema public (ERROR-PG-001) |
+
+**Incidencia ERROR-PG-001:** PostgreSQL 18 no otorga permisos sobre schema public por defecto (cambio desde PG 15). Metabase no podia crear sus tablas internas.
+
+**Fix aplicado:** `fix_postgres_schema.ps1` - GRANT ALL ON SCHEMA public TO metabase_app
+
+| Check | Estado | Detalle |
+|---|---|---|
+| GRANT schema public | PASS | Aplicado via fix_postgres_schema.ps1 |
+| Servicio Metabase | PASS | Running |
+| /api/health | PASS | Respondio en intento 5 (25 seg) |
+
+**RESULTADO FINAL: PASS**
+
+**Correctivo permanente:** install_postgres.ps1 actualizado con GRANT ON SCHEMA public para futuras instalaciones.
+
+### Evidencia - Fase 10 - server-erp-carp - 2026-06-08
+
+**Script:** `connect_metabase_sqlserver.ps1 -MetabaseUrl http://localhost:3000 -SqlHost sql.internal.roble -SqlPort 1441`
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Conexion creada | PASS | ID 2 - Roble0000 - Reportes - sqlserver |
+| Consulta de validacion | PASS | 5 filas - ACT001, ASE270, ASE700, ASE706, ASE740 |
+
+### Evidencia - Fase 12 smoke tests - server-erp-carp - 2026-06-08
+
+**Script:** `run_smoke_tests.ps1 -DatabaseId 2`
+
+| # | Check | Estado |
+|---|---|---|
+| 1 | Servicio Metabase | PASS |
+| 2 | metabase.jar | PASS |
+| 3 | /api/health | PASS |
+| 4 | Login API | PASS |
+| 5 | Bases de datos | PASS |
+| 6 | Consulta SQL (DB 2) | PASS |
+
+**RESULTADO FINAL: PASS (6/6)**
+
+### Estado instalacion server-erp-carp
+
+**COMPLETA** - 2026-06-08
+
+| Fase | Estado |
+|---|---|
+| Java 21 | PASS |
+| PostgreSQL 18 | PASS |
+| Fases 0-6 (servicio) | PASS |
+| Fase 8 (wizard) | PASS |
+| Fase 10 (SQL Server) | PASS |
+| Fase 11 (template) | PENDIENTE |
+| Fase 12 (smoke tests) | PASS 6/6 |
+
+---
+
+---
+
+## Etapa 3 - Bootstrap y config de cliente
+
+### Evidencia - META-018 generate_client_config.ps1 - server-erp-carp - 2026-06-08
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Script ejecuta sin errores | PASS | |
+| 5 secciones completadas interactivamente | PASS | |
+| JSON generado correctamente | PASS | |
+| Guardado en C:\metabase\config\client-config.json | PASS | |
+| AVISO passwords excluidas visible | PASS | |
+
+**Nota:** hostname ingresado como server-erp-carpal (error tipeo). Corregir en el JSON antes de ejecucion real.
+
+### Evidencia - META-016 bootstrap.ps1 DryRun - server-erp-carp - 2026-06-08
+
+**Comando:** `bootstrap.ps1 -ConfigFile C:\metabase\config\client-config.json -DryRun`
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Lee client-config.json correctamente | PASS | Carpal S.A. / carpal |
+| Muestra resumen de cliente y conexiones | PASS | |
+| 6 fases listadas con parametros correctos | PASS | |
+| Params SQL Server correctos | PASS | sql.internal.roble:1441 / Roble0000 |
+| Params PostgreSQL correctos | PASS | localhost:5432 / metabase_internal |
+| Admin email en fases 4 y 5 | PASS | admin.roble@carpal.com.ar |
+| Lista de passwords interactivas mostrada | PASS | 4 passwords documentadas |
+
+**RESULTADO: DRYRUN PASS**
+
+**Pendiente:** ejecucion real en proxima VM limpia de cliente nuevo.
+**Fix pendiente en JSON:** corregir hostname server-erp-carpal -> server-erp-carp y URL correspondiente.
+
+---
+
+---
+
+## Instalacion server-erp-newt (Madedera Newton) - 2026-06-09
+
+### Evidencia - META-016 bootstrap.ps1 Ejecucion real - server-erp-newt - 2026-06-09
+
+**Comando:** `bootstrap.ps1 -ConfigFile C:\metabase\config\client-config.json -ScriptsPath C:\Users\administrador\Desktop\scripts`
+
+| Fase | Estado | Detalle |
+|---|---|---|
+| FASE 1 - Java 21 | SKIP | Ya instalado - auto-detectado |
+| FASE 2 - PostgreSQL 18 | SKIP | Ya instalado y activo - auto-detectado |
+| FASE 3 - Metabase | SKIP | Ya instalado y activo - auto-detectado |
+| Version check | PASS | v0.59.6.3 verificada |
+| FASE 4 - Wizard | PASS | admin.roble@newton.com.ar creado |
+| FASE 5 - SQL Server | PASS | ID 2 - Roble0000 - Reportes - sqlserver |
+| Consulta validacion | PASS | 5 filas - ACT001, ASE270, ASE700, ASE706, ASE740 |
+| FASE 6 - Smoke tests | PASS | 6/6 |
+
+**RESULTADO FINAL: BOOTSTRAP COMPLETADO - PASS**
+
+**Incidencias resueltas durante la instalacion:**
+
+| Error | Causa | Fix |
+|---|---|---|
+| SQL Server no alcanzable | Host incorrecto en config (sql.internal.roble) | Corregido a sql_2.internal.roble en client-config.json |
+| Version check FAIL | Comparacion `v0.59.6.3` vs `0.59.6.3` | Fix TrimStart('v') en install_metabase.ps1 |
+| Bootstrap no idempotente | No detectaba fases ya instaladas | Reescritura con auto-deteccion en Fases 1-3 |
+| Usuario INFORMES inexistente | No habia script de creacion | Creado manualmente en SSMS - pendiente META-019 |
+
+### Estado instalacion server-erp-newt
+
+**COMPLETA** - 2026-06-09
+
+| Fase | Estado |
+|---|---|
+| Java 21 | PASS |
+| PostgreSQL 18 | PASS |
+| Fases 0-6 (servicio) | PASS |
+| Fase 8 (wizard) | PASS |
+| Fase 10 (SQL Server) | PASS |
+| Fase 11 (template) | PENDIENTE |
+| Fase 12 (smoke tests) | PASS 6/6 |
+
+---
+
 ## Proximo paso
 
-META-014 y META-015 cerradas. Java 21 y PostgreSQL 18 automatizados.
-Siguiente: integrar install_java.ps1 + install_postgres.ps1 en install_metabase.ps1 como Fase 0 extendida.
-
-Etapa 2 cerrada:
-- META-009: install_metabase_service.ps1 - DryRun PASS
-- META-010: update_vm_scripts.ps1 - Ejecucion real PASS
-- META-011: run_smoke_tests.ps1 - Ejecucion real 6/6 PASS
-- META-012: install_metabase.ps1 - DryRun PASS
-- META-012: install_metabase.ps1 - DryRun PASS
-- META-008: connect_metabase_sqlserver.ps1 - DryRun PASS, ejecucion real diferida a proxima VM nueva
+- META-019: setup_sqlserver_user.ps1 - crear usuario INFORMES automaticamente (pendiente)
+- META-013: apply_template_local.ps1 (template semantico) - pendiente
+- Fix hostname en client-config.json de Carpal (server-erp-carpal -> server-erp-carp)

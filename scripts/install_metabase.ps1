@@ -188,7 +188,7 @@ if ($ExpectedVersion) {
     try {
         $props = Invoke-RestMethod -Uri "$BaseUrl/api/session/properties" -Method GET -TimeoutSec 10
         $runningVersion = $props.version.tag
-        if ($runningVersion -eq $ExpectedVersion) {
+        if ($runningVersion.TrimStart('v') -eq $ExpectedVersion.TrimStart('v')) {
             Write-Host "  PASS: Version $runningVersion coincide con la esperada."
         } else {
             Write-Host "FAIL: Version instalada ($runningVersion) no coincide con la esperada ($ExpectedVersion)."
