@@ -1,5 +1,6 @@
 param(
     [string]$BaseUrl  = "http://localhost:3000",
+    [string]$MbUser   = "",
     [string]$DbHost   = "sql.internal.roble",
     [int]   $DbPort   = 1433,
     [string]$DbName   = "",
@@ -20,33 +21,44 @@ if ($DryRun) {
     Write-Host ""
 }
 
-# Recoleccion interactiva de parametros
-$BaseUrlInput = Read-Host "  URL de Metabase [$BaseUrl]"
-if (-not [string]::IsNullOrWhiteSpace($BaseUrlInput)) { $BaseUrl = $BaseUrlInput }
+# Recoleccion de parametros (solo pide los que no fueron provistos)
+if (-not $PSBoundParameters.ContainsKey('BaseUrl')) {
+    $in = Read-Host "  URL de Metabase [$BaseUrl]"
+    if (-not [string]::IsNullOrWhiteSpace($in)) { $BaseUrl = $in }
+}
 
-$DbHostInput = Read-Host "  Host SQL Server [$DbHost]"
-if (-not [string]::IsNullOrWhiteSpace($DbHostInput)) { $DbHost = $DbHostInput }
+if (-not $PSBoundParameters.ContainsKey('DbHost')) {
+    $in = Read-Host "  Host SQL Server [$DbHost]"
+    if (-not [string]::IsNullOrWhiteSpace($in)) { $DbHost = $in }
+}
 if ([string]::IsNullOrWhiteSpace($DbHost)) {
     Write-Host "ERROR: El host SQL Server no puede estar vacio."
     exit 1
 }
 
-$DbPortInput = Read-Host "  Puerto SQL Server [$DbPort]"
-if (-not [string]::IsNullOrWhiteSpace($DbPortInput)) { $DbPort = [int]$DbPortInput }
-
-$DbNameInput = Read-Host "  Nombre de la base SQL Server"
-if ([string]::IsNullOrWhiteSpace($DbNameInput)) {
-    Write-Host "ERROR: El nombre de la base no puede estar vacio."
-    exit 1
+if (-not $PSBoundParameters.ContainsKey('DbPort')) {
+    $in = Read-Host "  Puerto SQL Server [$DbPort]"
+    if (-not [string]::IsNullOrWhiteSpace($in)) { $DbPort = [int]$in }
 }
-$DbName = $DbNameInput
 
-$DbUserInput = Read-Host "  Usuario SQL Server [$DbUser]"
-if (-not [string]::IsNullOrWhiteSpace($DbUserInput)) { $DbUser = $DbUserInput }
+if ([string]::IsNullOrWhiteSpace($DbName)) {
+    $DbName = Read-Host "  Nombre de la base SQL Server"
+    if ([string]::IsNullOrWhiteSpace($DbName)) {
+        Write-Host "ERROR: El nombre de la base no puede estar vacio."
+        exit 1
+    }
+}
 
-$DefaultConnName = "$DbName - Reportes"
-$ConnNameInput = Read-Host "  Nombre visible en Metabase [$DefaultConnName]"
-$ConnName = if ([string]::IsNullOrWhiteSpace($ConnNameInput)) { $DefaultConnName } else { $ConnNameInput }
+if (-not $PSBoundParameters.ContainsKey('DbUser')) {
+    $in = Read-Host "  Usuario SQL Server [$DbUser]"
+    if (-not [string]::IsNullOrWhiteSpace($in)) { $DbUser = $in }
+}
+
+if ([string]::IsNullOrWhiteSpace($ConnName)) {
+    $defaultConn = "$DbName - Reportes"
+    $in = Read-Host "  Nombre visible en Metabase [$defaultConn]"
+    $ConnName = if ([string]::IsNullOrWhiteSpace($in)) { $defaultConn } else { $in }
+}
 
 Write-Host ""
 Write-Host "--- PARAMETROS ---"
@@ -77,7 +89,8 @@ Write-Host " Credenciales admin Metabase"
 Write-Host "---------------------------------------"
 Write-Host ""
 
-$mbUser    = Read-Host "  >> Usuario Metabase (email)"
+if ([string]::IsNullOrWhiteSpace($MbUser)) { $MbUser = Read-Host "  >> Usuario Metabase (email)" }
+$mbUser    = $MbUser
 $mbPassSec = Read-Host "  >> Contrasena Metabase" -AsSecureString
 $mbPass    = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
                  [Runtime.InteropServices.Marshal]::SecureStringToBSTR($mbPassSec))

@@ -191,9 +191,11 @@ if ($userCheck -match "1") {
     Write-Host "  PASS: Usuario '$MetabaseUser' creado."
 }
 
-# Otorgar permisos
+# Otorgar permisos (PostgreSQL 15+: GRANT DATABASE no incluye schema public)
 & $psql -U postgres -p $PgPort -c "GRANT ALL PRIVILEGES ON DATABASE $MetabaseDb TO $MetabaseUser" 2>&1 | Out-Null
-Write-Host "  PASS: Permisos otorgados."
+Write-Host "  PASS: Permisos de base otorgados."
+& $psql -U postgres -p $PgPort -d $MetabaseDb -c "GRANT ALL ON SCHEMA public TO $MetabaseUser" 2>&1 | Out-Null
+Write-Host "  PASS: Permisos de schema public otorgados."
 
 $env:PGPASSWORD = ""
 $mbPass = $null

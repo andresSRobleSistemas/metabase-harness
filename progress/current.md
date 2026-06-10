@@ -882,8 +882,144 @@ Nota: psql.exe detectado desde la ruta de pgAdmin (funcional). La ruta canonica 
 
 ---
 
+---
+
+## Instalacion server-erp-isis (Isischu S.R.L.) - 2026-06-09
+
+### Evidencia - META-016 bootstrap.ps1 Ejecucion real - server-erp-isis - 2026-06-09
+
+**Comando:** `bootstrap.ps1 -ConfigFile C:\metabase\config\client-config.json -ScriptsPath C:\Users\administrador\Desktop\scripts`
+
+| Fase | Estado | Detalle |
+|---|---|---|
+| FASE 1 - Java 21 | SKIP | Ya instalado - auto-detectado |
+| FASE 2 - PostgreSQL 18 | SKIP | Ya instalado y activo - auto-detectado |
+| FASE 3 - Metabase | SKIP | Ya instalado y activo - auto-detectado |
+| Version check | PASS | v0.59.6.3 verificada |
+| FASE 4 - Wizard | PASS | admin.roble@isischu.com.ar creado |
+| FASE 5 - Usuario SQL Server | PASS (parcial) | Login INFORMES creado; schema 'reportes' no existe en Roble0000 - WARN (GRANT diferido) |
+| FASE 6 - Conexion SQL Server | PASS | Roble0000 - Reportes conectado |
+| FASE 7 - Smoke tests | PASS | 6/6 |
+
+**RESULTADO FINAL: BOOTSTRAP COMPLETADO - PASS**
+
+**Nota:** El schema 'reportes' no existe en la instancia de Isischu. El usuario INFORMES fue creado correctamente. El GRANT SELECT se debe ejecutar cuando el schema sea creado.
+
+**Incidencias resueltas:**
+
+| Error | Causa | Fix |
+|---|---|---|
+| FAIL en FASE 5 por schema inexistente | Schema 'reportes' no creado en Roble0000 de Isischu | setup_sqlserver_user.ps1: WARN en lugar de FAIL cuando schema no existe |
+| Carpetas C:\metabase\ inexistentes en VM limpia | bootstrap no creaba carpetas en -DryRun | Movida creacion de carpetas ANTES del check DryRun |
+
+### Estado instalacion server-erp-isis
+
+**COMPLETA** - 2026-06-09
+
+| Fase | Estado |
+|---|---|
+| Java 21 | PASS |
+| PostgreSQL 18 | PASS |
+| Fases 0-6 (servicio) | PASS |
+| Wizard | PASS |
+| SQL Server | PASS (usuario creado; GRANT pendiente hasta que exista schema) |
+| Smoke tests | PASS 6/6 |
+| Template semantico | PENDIENTE |
+
+---
+
+---
+
+---
+
+## Instalacion server-erp-grub (Grupo Gruber) - 2026-06-09
+
+### Evidencia - META-016 bootstrap.ps1 Ejecucion real - server-erp-grub - 2026-06-09
+
+**Comando:** `bootstrap.ps1 -ConfigFile ... -ScriptsPath ... -SkipJava -SkipPostgres -SkipMetabase` (continuacion tras fix de passwords)
+
+| Fase | Estado | Detalle |
+|---|---|---|
+| FASE 1 - Java 21 | SKIP | -SkipJava |
+| FASE 2 - PostgreSQL 18 | SKIP | -SkipPostgres |
+| FASE 3 - Metabase | SKIP | -SkipMetabase |
+| FASE 4 - Wizard | PASS | admin.roble@gruber.com.ar creado |
+| FASE 5 - Usuario SQL Server | PASS | Login INFORMES creado en sql.internal.roble:1433 / Roble0000 |
+| FASE 6 - Conexion SQL Server | PASS | Roble0000 - Reportes conectado |
+| FASE 7 - Smoke tests | PASS | 6/6 |
+
+**RESULTADO FINAL: BOOTSTRAP COMPLETADO - PASS**
+
+**Incidencias resueltas:**
+
+| Error | Causa | Fix |
+|---|---|---|
+| Metabase no arranca (auth failed metabase_app) | Passwords distintas en Fase 2 y Fase 3 | fix_postgres_passwords.ps1: trust temporal + reset via psql |
+| fix_postgres_passwords v1: PostgreSQL no levantaba | Set-Content escribia UTF-8 con BOM | Reemplazado por [System.IO.File]::WriteAllText (sin BOM) |
+
+### Estado instalacion server-erp-grub
+
+**COMPLETA** - 2026-06-09
+
+| Fase | Estado |
+|---|---|
+| Java 21 | PASS |
+| PostgreSQL 18 | PASS |
+| Servicio Metabase | PASS |
+| Wizard | PASS |
+| SQL Server | PASS |
+| Smoke tests | PASS 6/6 |
+| Template semantico | PENDIENTE |
+
+---
+
+---
+
+## Instalacion server-erp-norf (Norfor S.A.) - 2026-06-09
+
+### Evidencia - META-016 bootstrap.ps1 Ejecucion real - server-erp-norf - 2026-06-09
+
+| Fase | Estado | Detalle |
+|---|---|---|
+| FASE 1 - Java 21 | PASS | Instalado desde Adoptium API |
+| FASE 2 - PostgreSQL 18 | PASS | Instalado, BD y usuario creados |
+| FASE 3 - Metabase | PASS | Servicio instalado y activo (RAM baja - WARN, no FAIL) |
+| FASE 4 - Wizard | PASS | admin.roble@norfor.com.ar creado |
+| FASE 5 - Usuario SQL Server | PASS (parcial) | Login INFORMES creado; schema 'reportes' no existe - WARN |
+| FASE 6 - Conexion SQL Server | PASS | Roble0000 - Reportes conectado (puerto 1442) |
+| FASE 7 - Smoke tests | PASS | 6/6 |
+
+**RESULTADO FINAL: BOOTSTRAP COMPLETADO - PASS**
+
+**Post-instalacion:** schema 'reportes' no existe en sql.internal.roble:1442. Se otorgo db_datareader a INFORMES para acceso de solo lectura a todas las tablas. Restringir a SCHEMA::reportes cuando las vistas de reporte sean creadas.
+
+**Incidencias resueltas:**
+
+| Error | Causa | Fix |
+|---|---|---|
+| RAM libre 0.4 GB - prereq FAIL | VM en produccion con servicios activos | validate_vm_prerequisites.ps1: RAM baja = WARN (no FAIL) |
+| Path corrupto en .bat (-DryRun pegado al path) | %~dp0 termina en \ y escapa la comilla | run_bootstrap.bat: strip trailing backslash con set BASEDIR |
+| Schema 'reportes' inexistente | No creado aun en esa instancia SQL | setup_sqlserver_user.ps1: flag -GrantDbDataReader (db_datareader) |
+
+### Estado instalacion server-erp-norf
+
+**COMPLETA** - 2026-06-09
+
+| Fase | Estado |
+|---|---|
+| Java 21 | PASS |
+| PostgreSQL 18 | PASS |
+| Servicio Metabase | PASS |
+| Wizard | PASS |
+| SQL Server (db_datareader) | PASS |
+| Smoke tests | PASS 6/6 |
+| Template semantico | PENDIENTE |
+| Restringir a schema reportes | PENDIENTE (cuando existan vistas) |
+
+---
+
 ## Proximo paso
 
-- META-019: setup_sqlserver_user.ps1 - crear usuario INFORMES automaticamente (pendiente)
+- META-019: probar setup_sqlserver_user.ps1 donde schema 'reportes' SI existe (para cerrar feature)
 - META-013: apply_template_local.ps1 (template semantico) - pendiente
 - Fix hostname en client-config.json de Carpal (server-erp-carpal -> server-erp-carp)

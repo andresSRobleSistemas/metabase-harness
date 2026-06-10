@@ -56,15 +56,36 @@ Write-Host "  Metabase   : $mbUrl"
 Write-Host "  PostgreSQL : localhost`:$pgPuerto / $pgBase"
 Write-Host ""
 
+$jarPath  = "C:\metabase\app\metabase.jar"
+$nssmPath = "C:\metabase\nssm\nssm.exe"
+
+# Crear carpetas siempre (seguro e idempotente, incluso en DryRun)
+$carpetas = @("C:\metabase\app","C:\metabase\backup","C:\metabase\config","C:\metabase\logs","C:\metabase\nssm","C:\metabase\scripts")
+foreach ($carpeta in $carpetas) {
+    if (-not (Test-Path $carpeta)) {
+        New-Item -ItemType Directory -Path $carpeta -Force | Out-Null
+        Write-Host "  INFO: Carpeta creada - $carpeta"
+    }
+}
+
 if ($DryRun) {
     Write-Host "MODO DRYRUN: no se ejecuta ninguna fase."
     Write-Host ""
     Write-Host "--- PRE-VUELO ---"
-    Write-Host "  Carpetas C:\metabase\* : se crean si no existen"
-    $jarPath  = "C:\metabase\app\metabase.jar"
-    $nssmPath = "C:\metabase\nssm\nssm.exe"
-    Write-Host "  $jarPath  : $(if (Test-Path $jarPath) { 'presente' } else { 'FALTA - copiar desde server-erp-prue' })"
-    Write-Host "  $nssmPath : $(if (Test-Path $nssmPath) { 'presente' } else { 'FALTA - copiar desde server-erp-prue' })"
+    Write-Host "  Carpetas C:\metabase\* : listas"
+    $dryFail = $false
+    if (Test-Path $jarPath) {
+        Write-Host "  PASS: $jarPath presente"
+    } else {
+        Write-Host "  FALTA: $jarPath - copiar desde server-erp-prue"
+        $dryFail = $true
+    }
+    if (Test-Path $nssmPath) {
+        Write-Host "  PASS: $nssmPath presente"
+    } else {
+        Write-Host "  FALTA: $nssmPath - copiar desde server-erp-prue"
+        $dryFail = $true
+    }
     Write-Host ""
     Write-Host "--- PLAN DE EJECUCION ---"
     Write-Host "  Fases 1-3 se auto-detectan: si ya estan instaladas se omiten."
@@ -87,25 +108,30 @@ if ($DryRun) {
     Write-Host "  - sa sysadmin SQL Server         (Fase 5)"
     Write-Host "  - $sqlUser SQL Server            (Fases 5 y 6)"
     Write-Host ""
+    if ($dryFail) {
+        Write-Host "======================================="
+        Write-Host " RESULTADO FINAL: DRYRUN FAIL"
+        Write-Host "======================================="
+        Write-Host "  Copiar los binarios indicados y volver a ejecutar."
+        exit 1
+    }
     Write-Host "======================================="
-    Write-Host " RESULTADO FINAL: DRYRUN completado"
+    Write-Host " RESULTADO FINAL: DRYRUN OK - listo para bootstrap real"
     Write-Host "======================================="
     exit 0
 }
 
-# --- Pre-vuelo: carpetas y binarios ---
+# --- Pre-vuelo: validar binarios ---
 Write-Host "======================================="
 Write-Host " PRE-VUELO"
 Write-Host "======================================="
-
-$carpetas = @("C:\metabase\app","C:\metabase\backup","C:\metabase\config","C:\metabase\logs","C:\metabase\nssm","C:\metabase\scripts")
-foreach ($carpeta in $carpetas) {
-    if (-not (Test-Path $carpeta)) {
-        New-Item -ItemType Directory -Path $carpeta -Force | Out-Null
-        Write-Host "  INFO: Carpeta creada - $carpeta"
-    }
-}
 Write-Host "  PASS: Estructura de carpetas C:\metabase\ lista."
+
+$canonicalConfig = "C:\metabase\config\client-config.json"
+if ($ConfigFile -ne $canonicalConfig -and -not (Test-Path $canonicalConfig)) {
+    Copy-Item $ConfigFile $canonicalConfig -Force
+    Write-Host "  INFO: Config copiada a $canonicalConfig"
+}
 
 $jarPath  = "C:\metabase\app\metabase.jar"
 $nssmPath = "C:\metabase\nssm\nssm.exe"
@@ -228,7 +254,8 @@ if ($SkipMetabase) {
             "-DbName",          "$pgBase",
             "-DbUser",          "$pgUser",
             "-ScriptsPath",     "$ScriptsPath",
-            "-ExpectedVersion", "$mbVersion"
+            "-ExpectedVersion", "$mbVersion",
+            "-SkipPrereqs"
         )
     }
 }

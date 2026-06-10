@@ -11,6 +11,7 @@ param(
     [int]   $SqlPort          = 1433,
     [string]$ScriptsPath      = "C:\metabase\scripts",
     [string]$ExpectedVersion  = "0.59.6.3",
+    [switch]$SkipPrereqs,
     [switch]$DryRun
 )
 
@@ -91,11 +92,15 @@ if (-not (Test-Path $prereqScript)) {
     exit 1
 }
 
-& powershell.exe -ExecutionPolicy Bypass -File $prereqScript -SqlHost $SqlHost -SqlPort $SqlPort
-if ($LASTEXITCODE -ne 0) {
-    Write-Host ""
-    Write-Host "FAIL: Prerequisitos no cumplidos. Corregir antes de continuar."
-    exit 1
+if ($SkipPrereqs) {
+    Write-Host "  INFO: Verificacion de prerequisitos omitida (-SkipPrereqs)."
+} else {
+    & powershell.exe -ExecutionPolicy Bypass -File $prereqScript -SqlHost $SqlHost -SqlPort $SqlPort
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host ""
+        Write-Host "FAIL: Prerequisitos no cumplidos. Corregir antes de continuar."
+        exit 1
+    }
 }
 
 Write-Host ""

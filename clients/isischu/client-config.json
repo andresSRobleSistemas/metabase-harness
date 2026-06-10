@@ -1,0 +1,35 @@
+{
+  "_version": "1.0",
+  "_tecnico": "ANDRES",
+  "_fecha": "2026-06-09",
+  "cliente": {
+    "nombre_corto": "isischu",
+    "nombre_completo": "Isischu S.R.L.",
+    "mb_version": "0.59.6.3"
+  },
+  "vm": {
+    "hostname": "vm_isischu.internal.roble",
+    "admin_user": "Administrador"
+  },
+  "sql_server": {
+    "host": "sql.internal.roble",
+    "puerto": 1434,
+    "base_erp": "Roble0000",
+    "schema": "reportes",
+    "usuario": "INFORMES"
+  },
+  "metabase": {
+    "url": "http://vm_isischu.internal.roble:3000",
+    "puerto": 3000,
+    "admin_email": "admin.roble@isischu.com.ar",
+    "admin_firstname": "Admin",
+    "admin_lastname": "Roble",
+    "site_name": "Isischu S.R.L.",
+    "connection_name": "Roble0000 - Reportes"
+  },
+  "postgres": {
+    "puerto": 5432,
+    "base": "metabase_internal",
+    "usuario": "metabase_app"
+  }
+}

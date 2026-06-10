@@ -1,10 +1,11 @@
 param(
-    [string]$SqlHost  = "sql.internal.roble",
-    [int]   $SqlPort  = 1433,
-    [string]$DbName   = "Roble0000",
-    [string]$Schema   = "reportes",
-    [string]$UserName = "INFORMES",
-    [string]$SaUser   = "sa",
+    [string]$SqlHost           = "sql.internal.roble",
+    [int]   $SqlPort           = 1433,
+    [string]$DbName            = "Roble0000",
+    [string]$Schema            = "reportes",
+    [string]$UserName          = "INFORMES",
+    [string]$SaUser            = "sa",
+    [switch]$GrantDbDataReader,
     [switch]$DryRun
 )
 
@@ -30,7 +31,11 @@ if ($DryRun) {
     Write-Host "  [1] Conectar a SQL Server con $SaUser"
     Write-Host "  [2] Verificar login $UserName a nivel servidor - crear si falta"
     Write-Host "  [3] Verificar usuario $UserName en $DbName - crear si falta"
-    Write-Host "  [4] GRANT SELECT ON SCHEMA::$Schema TO $UserName"
+    if ($GrantDbDataReader) {
+        Write-Host "  [4] ALTER ROLE db_datareader ADD MEMBER $UserName (acceso lectura completo)"
+    } else {
+        Write-Host "  [4] GRANT SELECT ON SCHEMA::$Schema TO $UserName"
+    }
     Write-Host "  [5] Verificar conexion con credenciales de $UserName"
     Write-Host ""
     Write-Host "  Passwords que se pediran:"
@@ -99,9 +104,11 @@ Write-Host "[2] Verificando login $UserName..."
 try {
     $loginExists = [int](Invoke-Scalar $connMaster "SELECT COUNT(*) FROM sys.server_principals WHERE name = '$UserName' AND type_desc = 'SQL_LOGIN'") -gt 0
     if ($loginExists) {
-        Write-Host "  INFO: Login $UserName ya existe - SKIP."
+        Write-Host "  INFO: Login $UserName ya existe - actualizando DEFAULT_DATABASE a master..."
+        Invoke-NonQuery $connMaster "ALTER LOGIN [$UserName] WITH DEFAULT_DATABASE = [master]"
+        Write-Host "  PASS: DEFAULT_DATABASE actualizado a master."
     } else {
-        Invoke-NonQuery $connMaster "CREATE LOGIN [$UserName] WITH PASSWORD = '$infPassEsc', DEFAULT_DATABASE = [$DbName], CHECK_POLICY = OFF"
+        Invoke-NonQuery $connMaster "CREATE LOGIN [$UserName] WITH PASSWORD = '$infPassEsc', DEFAULT_DATABASE = [master], CHECK_POLICY = OFF"
         Write-Host "  PASS: Login $UserName creado."
     }
 } catch {
@@ -118,7 +125,9 @@ try {
     $connDb     = New-SqlConn $DbName $SaUser $saPass
     $userExists = [int](Invoke-Scalar $connDb "SELECT COUNT(*) FROM sys.database_principals WHERE name = '$UserName'") -gt 0
     if ($userExists) {
-        Write-Host "  INFO: Usuario $UserName ya existe en $DbName - SKIP."
+        Write-Host "  INFO: Usuario $UserName ya existe en $DbName - remapeando login..."
+        Invoke-NonQuery $connDb "ALTER USER [$UserName] WITH LOGIN = [$UserName]"
+        Write-Host "  PASS: Mapeo usuario-login verificado."
     } else {
         Invoke-NonQuery $connDb "CREATE USER [$UserName] FOR LOGIN [$UserName]"
         Write-Host "  PASS: Usuario $UserName creado en $DbName."
@@ -131,17 +140,45 @@ try {
     exit 1
 }
 
-# --- [4] Grant SELECT on schema (idempotente) ---
-Write-Host "[4] Otorgando SELECT ON SCHEMA::$Schema a $UserName..."
-try {
-    Invoke-NonQuery $connDb "GRANT SELECT ON SCHEMA::[$Schema] TO [$UserName]"
-    Write-Host "  PASS: Permiso otorgado."
-} catch {
-    Write-Host "FAIL: Error al otorgar permisos en schema $Schema."
-    Write-Host "  $($_.Exception.Message)"
-    $connMaster.Close(); $connDb.Close()
-    $saPass = $null; $infPass = $null; $infPassEsc = $null
-    exit 1
+# --- [4] Permisos ---
+if ($GrantDbDataReader) {
+    Write-Host "[4] Otorgando db_datareader a $UserName en $DbName..."
+    try {
+        $roleExists = [int](Invoke-Scalar $connDb "SELECT COUNT(*) FROM sys.database_role_members rm JOIN sys.database_principals r ON r.principal_id = rm.role_principal_id JOIN sys.database_principals m ON m.principal_id = rm.member_principal_id WHERE r.name = 'db_datareader' AND m.name = '$UserName'") -gt 0
+        if ($roleExists) {
+            Write-Host "  INFO: $UserName ya es miembro de db_datareader - SKIP."
+        } else {
+            Invoke-NonQuery $connDb "ALTER ROLE db_datareader ADD MEMBER [$UserName]"
+            Write-Host "  PASS: $UserName agregado a db_datareader (SELECT en todas las tablas)."
+            Write-Host "  NOTA: Restringir a SCHEMA::[$Schema] cuando existan las vistas de reporte."
+        }
+    } catch {
+        Write-Host "FAIL: Error al otorgar db_datareader."
+        Write-Host "  $($_.Exception.Message)"
+        $connMaster.Close(); $connDb.Close()
+        $saPass = $null; $infPass = $null; $infPassEsc = $null
+        exit 1
+    }
+} else {
+    Write-Host "[4] Verificando schema $Schema en $DbName..."
+    try {
+        $schemaExists = [int](Invoke-Scalar $connDb "SELECT COUNT(*) FROM sys.schemas WHERE name = '$Schema'") -gt 0
+        if ($schemaExists) {
+            Invoke-NonQuery $connDb "GRANT SELECT ON SCHEMA::[$Schema] TO [$UserName]"
+            Write-Host "  PASS: SELECT ON SCHEMA::$Schema otorgado a $UserName."
+        } else {
+            Write-Host "  WARN: Schema '$Schema' no existe en $DbName."
+            Write-Host "  El schema debe crearse antes de otorgar permisos."
+            Write-Host "  Cuando exista ejecutar: GRANT SELECT ON SCHEMA::[$Schema] TO [$UserName]"
+            Write-Host "  O re-ejecutar: setup_sqlserver_user.ps1 -GrantDbDataReader para acceso completo de lectura."
+        }
+    } catch {
+        Write-Host "FAIL: Error al verificar/otorgar permisos en schema $Schema."
+        Write-Host "  $($_.Exception.Message)"
+        $connMaster.Close(); $connDb.Close()
+        $saPass = $null; $infPass = $null; $infPassEsc = $null
+        exit 1
+    }
 }
 
 $connMaster.Close()
@@ -151,9 +188,15 @@ $connDb.Close()
 Write-Host "[5] Verificando conexion con $UserName..."
 try {
     $connTest = New-SqlConn $DbName $UserName $infPass
-    $tablas   = [int](Invoke-Scalar $connTest "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '$Schema'")
-    $connTest.Close()
-    Write-Host "  PASS: Conexion exitosa. Tablas en schema $Schema`: $tablas"
+    if ($GrantDbDataReader) {
+        $tablas = [int](Invoke-Scalar $connTest "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES")
+        $connTest.Close()
+        Write-Host "  PASS: Conexion exitosa. Tablas visibles en $DbName`: $tablas"
+    } else {
+        $tablas = [int](Invoke-Scalar $connTest "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '$Schema'")
+        $connTest.Close()
+        Write-Host "  PASS: Conexion exitosa. Tablas en schema $Schema`: $tablas"
+    }
 } catch {
     Write-Host "FAIL: No se pudo conectar con $UserName."
     Write-Host "  $($_.Exception.Message)"
@@ -171,4 +214,8 @@ Write-Host ""
 Write-Host "  Usuario  : $UserName"
 Write-Host "  Base     : $DbName"
 Write-Host "  Schema   : $Schema"
-Write-Host "  Permisos : SELECT ON SCHEMA::$Schema"
+if ($GrantDbDataReader) {
+    Write-Host "  Permisos : db_datareader (SELECT en todas las tablas de $DbName)"
+} else {
+    Write-Host "  Permisos : SELECT ON SCHEMA::$Schema"
+}

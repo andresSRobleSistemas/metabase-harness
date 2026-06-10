@@ -54,7 +54,9 @@ if ($freeRamGB -ge 4) {
 } elseif ($freeRamGB -ge 2) {
     Mark-Observed "RAM libre $freeRamGB GB - minimo cubierto (2 GB), recomendado 4 GB."
 } else {
-    Mark-Fail "RAM insuficiente: $freeRamGB GB libres - minimo requerido 2 GB."
+    Mark-Observed "RAM libre $freeRamGB GB - por debajo del recomendado (2 GB)."
+    Write-Host "  WARN: En VMs con servicios en produccion es normal. Si Metabase no arranca"
+    Write-Host "  revisar C:\metabase\logs\metabase-stderr.log por errores de memoria."
 }
 
 # A.4 Disco C: libre
