@@ -1018,8 +1018,120 @@ Nota: psql.exe detectado desde la ruta de pgAdmin (funcional). La ruta canonica 
 
 ---
 
+## Dashboard FSC Norfor - Brief + validacion de despliegue de vistas - 2026-07-03
+
+**Rama:** exec/NORFOR-FSC-dashboard
+**Brief:** clients/norfor/DASHBOARD_FSC_BRIEF_OPUS.md (creado, revisado en modo reviewer, correcciones aplicadas - estado PASS)
+**Fuente canonica:** /home/equipo/repos/dashboards_fsc_suite/ (corte 2026-07-01, 12 vistas + 7 mockups + 2 specs formales)
+
+### Evidencia - Validacion SSMS seccion 9.1 del brief - 2026-07-03
+
+**Query:** seccion 9.1 del brief, ejecutada en SSMS contra la instancia SQL Server del cliente (base ERP, schema reportes).
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Schema reportes | PASS | Existe |
+| Vistas vw_TrazabilidadFSC_* | PASS | 12/12 presentes (Base, Despachos, Ingresos, MovimientosPaquete, Produccion, Romaneos, SecaderoCiclos, SecaderoMovimientos, StockActual, StockActualLotes, StockActualPaquetes, StockActualProductoAgregado) |
+| Columnas | PASS | Listado completo obtenido para las 12 vistas |
+| Datos en StockActual | PASS | TOP 5 devuelve filas reales (paquetes FSC 100%, alerta OK_STOCK_TRAZABLE_MOVIMIENTOS) |
+| Datos en Romaneos | PASS | TOP 5 devuelve filas reales (OK_ROMANEO_TRAZABLE, origenes FSC 100% y NO FSC) |
+
+**Hallazgo relevante (seccion 9.3 del brief - resuelto):** Spec_Dashboard_Stock_FSC.md usa nombres de columna que NO existen en la vista real vw_TrazabilidadFSC_StockActual. Correcciones obligatorias documentadas en el brief: saldo -> cantidad_stock; volumen_p2 -> volumen_p2_stock; paquete_numero -> entidad_stock; descripcion_articulo -> descripcion; tipo_entidad -> tipo_entidad_stock. La spec de Romaneos coincide 1:1 con la vista real.
+
+### Evidencia - Analisis de formato export/import API para suite FSC - 2026-07-03
+
+**Objetivo:** determinar si el formato de export de dashboards ya validado (flujo API, plan Free/OSS) sirve para generar un JSON importable de la suite FSC.
+**Plan tecnico resultante:** clients/norfor/PLAN_IMPORT_FSC_API.md
+**Veredicto:** OBSERVED - el formato sirve como base; el importador v3 requiere 4 extensiones (resolver de field IDs, dashcards virtuales, DryRun, segunda pasada drill-through).
+
+| Check | Estado | Detalle |
+|---|---|---|
+| Export real localizado y analizado | PASS | dashboard_export 2.json (5 dashboards, formato {exportedAt, sourceUrl, dashboards:[{dashboard, cards}]}) |
+| Script de flujo validado analizado | PASS | metabase-migrate 3.js - export/import 100% API REST, compatible OSS |
+| Compatibilidad OSS | PASS | No usa serialization Enterprise (coherente con bloqueo META-013 ya registrado) |
+| Portabilidad de queries nativas | OBSERVED | dataset_query en MBQL nuevo (stages); 172/196 template-tags son field filters con field_id hardcodeado de la instancia origen - requieren resolver en destino |
+| Cobertura de requisitos del brief | OBSERVED | Layout, filtros, defaults y static-lists viajan; v3 pierde cards de texto, no maneja tabs ni click_behavior (drill-through) |
+| Riesgo de seguridad detectado | WARN | metabase-migrate 3.js en Descargas contiene credenciales reales embebidas - no copiar al repo; rotar contrasenas; v4 pide credenciales en runtime |
+
+**Decision:** opcion B+C - un JSON por dashboard en el formato del export real + importador v4 portado a scripts/import_dashboards_api.ps1 (patron apply_template_local.ps1) con -DryRun.
+**Piloto recomendado:** Romaneos (spec 1:1 con vista real, ejercita fecha + category multiple + texto).
+**IDs A CONFIRMAR:** database_id de la conexion de reportes en Norfor, collection_id destino, field_ids (auto-resueltos post-sync 9.4), IDs de dashboards para drill-through (post-import).
+
+### Evidencia - Generacion paquete piloto import API Dashboard 05 Romaneos - 2026-07-03
+
+**Plan:** clients/norfor/PLAN_IMPORT_FSC_API.md (revisado en modo reviewer - PASS)
+**Archivos generados:**
+- clients/norfor/dashboards/fsc_05_romaneos.json (10 cards + 7 filtros segun Spec_Dashboard_Romaneos_FSC.md)
+- scripts/import_dashboards_api.ps1 (importador v4, API REST Free/OSS)
+
+**NO se ejecuto import. NO se creo nada en Metabase. Sin git add/commit.**
+
+| Check | Estado | Detalle |
+|---|---|---|
+| JSON valido | PASS | Parseo OK, formato del export real validado {exportedAt, sourceUrl, dashboards:[{dashboard, cards}]} |
+| 10 cards / 7 filtros | PASS | CARD-ROM-01..10 y F-ROM-01..07 de la spec, SQL sin modificar salvo bloque de filtros opcionales [[AND {{tag}}]] |
+| Solo vista Romaneos, sin joins | PASS | 10/10 queries contra reportes.vw_TrazabilidadFSC_Romaneos; 0 JOIN; 0 tablas crudas |
+| Sin credenciales | PASS | Grep de patrones sensibles sin hallazgos; importador pide credenciales con Read-Host -AsSecureString |
+| Sin field IDs reales | PASS | 40/40 field filters con placeholder @@FIELD:vw_TrazabilidadFSC_Romaneos.<col>@@; database = @@DATABASE_ID@@ en 10/10 cards |
+| Columnas de filtros existen en la vista | PASS | fecha, origen_fsc, alerta_romaneo, categoria, cliente_codigo, producto_codigo, paquete_numero (spec 1:1 confirmada 2026-07-03) |
+| Layout | PASS | 12 dashcards (10 cards + 2 virtuales texto/heading), grilla 24 columnas, mappings 7/7 en cada card |
+| PS1 con DryRun obligatorio | PASS | Exige -DryRun o -Execute explicito (nunca importa por defecto); DryRun sin red ni credenciales; sin comando clean ni deletes |
+| Encoding | PASS | JSON y PS1 100% ASCII (regla CP1252) |
+| Parse PowerShell del PS1 | A CONFIRMAR | pwsh no disponible en la maquina local - se valida con el DryRun en la VM |
+
+**Notas de diseno:**
+- Filtros F-ROM-01/02/03/06 como field filters (multi-select y date range lo exigen); F-ROM-04/05/07 como variables de texto (portables sin field ID).
+- Defaults: Fecha = past90days (spec); Origen FSC y Alerta con dropdown static-list segun valores de la spec.
+- Formato condicional por color (CARD-ROM-04 y 05) y drill-through a Dashboard 06: manual post-import, segun plan seccion 7.
+- Limitacion conocida del resolver: indexa por nombre de tabla sin schema; si existieran dos tablas homonimas en schemas distintos la resolucion seria ambigua (no aplica hoy: el nombre vw_TrazabilidadFSC_* es unico).
+
+**A CONFIRMAR antes de -Execute:**
+- database_id de la conexion de reportes en Metabase Norfor (GET /api/database)
+- collection_id destino de la suite FSC (o 0 = raiz)
+- Sync de schema con las 12 vistas visibles en Metabase (brief seccion 9.4) - prerequisito del resolver de field IDs
+- Aceptacion del dataset_query legacy por POST /api/card en v0.59.6.3 (lo prueba el piloto)
+
+### Evidencia - Paquete piloto v4 orientado a VM Windows (RustDesk) - 2026-07-03
+
+Iteracion sobre el paquete anterior para ejecucion dentro de la VM del cliente. **NO se ejecuto import. NO se creo nada en Metabase. Sin git add/commit.**
+
+**Cambios en scripts/import_dashboards_api.ps1 (interfaz v4 definitiva):**
+- Parametros: -MetabaseUrl (default http://localhost:3000), -ExportFile, -DatabaseName (default nombre de la conexion de reportes; resuelve database_id por nombre via GET /api/database), -DatabaseId (override manual), -CollectionPath (default Norfor/FSC; crea niveles faltantes, reusa existentes), -Username (opcional, fallback Read-Host), -DryRun.
+- DryRun ahora es preflight completo de SOLO LECTURA: health, login, resolucion de base por nombre, metadata, validacion de que la vista referenciada este visible, resolucion de los 4 placeholders de field filter, plan de colecciones. No crea nada.
+- Import real: sin -DryRun + confirmacion interactiva escribiendo IMPORTAR. Sin clean, sin DELETE, no modifica contenido existente.
+- Compatible Windows PowerShell 5.1 y PowerShell 7 (sin sintaxis exclusiva de PS7).
+
+**Documentos nuevos:**
+- clients/norfor/dashboards/README_IMPORT_ROMANEOS_VM.md - procedimiento paso a paso en la VM (copia por RustDesk, DryRun obligatorio, import solo con aprobacion del leader, comandos en una linea y equivalente multilinea).
+- clients/norfor/dashboards/VALIDACION_POST_IMPORT_ROMANEOS.md - checklist post-import (10 checks tecnicos + 5 controles Metabase vs SSMS de la spec + ajustes manuales pendientes).
+
+| Check | Estado |
+|---|---|
+| JSON valido, 10 cards, 7 filtros (sin cambios vs evidencia anterior) | PASS |
+| 10/10 queries solo contra reportes.vw_TrazabilidadFSC_Romaneos, sin joins | PASS |
+| Sin credenciales; 40/40 field filters con placeholder; sin field IDs numericos | PASS |
+| PS1: DryRun solo lectura, DatabaseName->id, DatabaseId manual, CollectionPath con creacion, Username param, AsSecureString, valida vista en metadata, dashcards virtuales, sin clean/DELETE, confirmacion IMPORTAR | PASS |
+| README: VM Windows + RustDesk + localhost:3000 + DryRun primero + aprobacion explicita | PASS |
+| ASCII puro en los 4 archivos | PASS |
+| Parse PowerShell del PS1 | A CONFIRMAR (sin pwsh local; lo valida el DryRun en la VM) |
+
+**Nota:** el DryRun ahora requiere credenciales de admin (solo para llamadas GET de validacion). El unico paso que escribe es el import real, protegido por doble barrera (sin -DryRun + confirmacion IMPORTAR + aprobacion previa del leader).
+
+### Pendientes del bloque Dashboard FSC
+
+- [ ] COUNT(*) de referencia sobre StockActual y Romaneos (linea base para validar cards)
+- [ ] Queries de aceptacion de las specs (4 controles Romaneos, 3 controles Stock) contra la instancia del cliente
+- [ ] Sync de schema en Metabase y verificacion de visibilidad de las 12 vistas (seccion 9.4 del brief)
+- [ ] Restringir usuario INFORMES de db_datareader a GRANT SELECT ON SCHEMA::reportes (seccion 9.2 - cierra META-019)
+- [ ] Construccion de dashboards por Opus segun brief (orden: 01, 05, 02/03/04, 06/07)
+- [x] Piloto import API: generar fsc_05_romaneos.json + scripts/import_dashboards_api.ps1 con -DryRun (plan: clients/norfor/PLAN_IMPORT_FSC_API.md) - GENERADO 2026-07-03, sin ejecutar
+- [ ] Piloto import API: copiar paquete a la VM por RustDesk + DryRun (README_IMPORT_ROMANEOS_VM.md) + import real solo con OK del leader + completar VALIDACION_POST_IMPORT_ROMANEOS.md
+
+---
+
 ## Proximo paso
 
-- META-019: probar setup_sqlserver_user.ps1 donde schema 'reportes' SI existe (para cerrar feature)
+- Dashboard FSC Norfor: sesion Opus de construccion segun clients/norfor/DASHBOARD_FSC_BRIEF_OPUS.md (desbloqueada - vistas 12/12 PASS)
+- META-019: ejecutar setup_sqlserver_user.ps1 en la instancia del cliente donde schema 'reportes' SI existe (para cerrar feature y restringir db_datareader)
 - META-013: apply_template_local.ps1 (template semantico) - pendiente
 - Fix hostname en client-config.json de Carpal (server-erp-carpal -> server-erp-carp)
